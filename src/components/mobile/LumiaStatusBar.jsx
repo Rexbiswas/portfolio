@@ -70,9 +70,9 @@ export const LumiaStatusBar = ({ time }) => {
             <span>Airplane</span>
           </span>
         ) : (
-          <span className="lumia-status-pill" title={isOnline ? 'Online' : 'Offline'}>
+          <span className="lumia-status-pill" title={isOnline ? 'Wi-Fi connected' : 'Offline'}>
             {isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
-            <span>{isOnline ? 'Online' : 'Offline'}</span>
+            {!isOnline && <span>Offline</span>}
           </span>
         )}
       </div>
