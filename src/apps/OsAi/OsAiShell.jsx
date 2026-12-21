@@ -1,10 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { Mic, MicOff } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
 import { portfolioData } from '../../data/portfolioData';
 import { useStore, retroConfirm, notify } from '../../store';
 import { Win98Icon } from '../../components/os/Win98Icon';
 import { streamOsAiMessage, getOsAiSuggestedActions } from '../../services/osAiClient';
 import { useVoiceInput } from '../../hooks/useVoiceInput';
+import { useJarvisVoice } from '../../hooks/useJarvisVoice';
 
 const STORAGE_KEY = 'portfolio_os_ai_history_v1';
 
@@ -40,9 +41,17 @@ export const OsAiShell = () => {
   const [statusNote, setStatusNote] = useState('');
   const abortControllerRef = useRef(null);
   const activeReqIdRef = useRef(0);
+  const submitMessageRef = useRef(null);
+
+  const { voiceEnabled, toggleVoice, speak, stopSpeaking } = useJarvisVoice({ enabledByDefault: true });
 
   const { isSupported: voiceSupported, isListening, stopListening, toggleListening } = useVoiceInput({
-    onTranscript: (text) => setInput(text),
+    onTranscript: (text, isFinal) => {
+      setInput(text);
+      if (isFinal) {
+        submitMessageRef.current?.(text);
+      }
+    },
     onError: (msg) => {
       setStatusNote(msg);
       notify({ type: 'warning', title: 'OS AI Microphone', message: msg });
@@ -70,10 +79,10 @@ export const OsAiShell = () => {
     return messages.filter((m) => m.text.toLowerCase().includes(q));
   }, [messages, search]);
 
-  const handleSend = async (e) => {
-    e.preventDefault();
+  const submitMessage = async (rawText) => {
     stopListening();
-    const trimmed = input.trim();
+    stopSpeaking();
+    const trimmed = (rawText ?? input).trim();
     if (!trimmed || isStreaming) return;
 
     abortControllerRef.current?.abort();
@@ -105,13 +114,15 @@ export const OsAiShell = () => {
       },
       onDone: () => {
         if (activeReqIdRef.current !== reqId) return;
+        let spokenText = '';
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId
-              ? { ...m, streaming: false, actions: getOsAiSuggestedActions(trimmed, m.text) }
-              : m
-          )
+          prev.map((m) => {
+            if (m.id !== assistantId) return m;
+            spokenText = m.text;
+            return { ...m, streaming: false, actions: getOsAiSuggestedActions(trimmed, m.text) };
+          })
         );
+        speak(spokenText);
         setIsStreaming(false);
         abortControllerRef.current = null;
       },
@@ -126,6 +137,7 @@ export const OsAiShell = () => {
               : m
           )
         );
+        speak(text);
         setStatusNote(reason);
         setIsStreaming(false);
         abortControllerRef.current = null;
@@ -137,6 +149,13 @@ export const OsAiShell = () => {
     }
   };
 
+  submitMessageRef.current = submitMessage;
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    submitMessage(input);
+  };
+
   const handleClear = () => {
     retroConfirm({
       title: 'Clear OS AI Conversation',
@@ -146,6 +165,7 @@ export const OsAiShell = () => {
       cancelText: 'Cancel',
       onConfirm: () => {
         stopListening();
+        stopSpeaking();
         activeReqIdRef.current += 1;
         abortControllerRef.current?.abort();
         abortControllerRef.current = null;
@@ -176,6 +196,10 @@ export const OsAiShell = () => {
           className="win-border-inset"
           style={{ flex: 1, minWidth: '120px', padding: '2px 6px', background: '#fff', color: '#000' }}
         />
+        <button type="button" className="win-border-outset" style={{ padding: '2px 8px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 3 }} onClick={toggleVoice}>
+          {voiceEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
+          <span>{voiceEnabled ? 'Voice ON' : 'Voice OFF'}</span>
+        </button>
         <button type="button" className="win-border-outset" style={{ padding: '2px 8px', cursor: 'pointer' }} onClick={() => setShowConfig((p) => !p)}>
           {showConfig ? 'Hide Config' : 'AI Config'}
         </button>

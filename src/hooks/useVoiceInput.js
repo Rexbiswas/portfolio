@@ -48,6 +48,7 @@ export function useVoiceInput({ onTranscript, onError, lang = 'en-US' } = {}) {
       setIsListening(true);
     };
 
+    let finalDispatched = false;
     recognition.onresult = (event) => {
       let transcript = '';
       let hasFinal = false;
@@ -55,8 +56,18 @@ export function useVoiceInput({ onTranscript, onError, lang = 'en-US' } = {}) {
         transcript += event.results[i][0]?.transcript || '';
         if (event.results[i].isFinal) hasFinal = true;
       }
-      if (transcript.trim()) {
-        onTranscriptRef.current?.(transcript.trim(), hasFinal);
+      const clean = transcript.trim();
+      if (!clean) return;
+      if (hasFinal && !finalDispatched) {
+        finalDispatched = true;
+        onTranscriptRef.current?.(clean, true);
+        try {
+          recognition.stop();
+        } catch {
+          // Ignore stop errors
+        }
+      } else if (!hasFinal) {
+        onTranscriptRef.current?.(clean, false);
       }
     };
 

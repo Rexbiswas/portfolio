@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Folder, FileText, ChevronLeft, Send, Trash2, Search, Mic, MicOff, RefreshCw, MapPin, Sun, Moon, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, FolderPlus, FilePlus, Edit3, Copy, Scissors, ClipboardPaste, Info, LayoutGrid, List } from 'lucide-react';
+import { Folder, FileText, ChevronLeft, Send, Trash2, Search, Mic, MicOff, RefreshCw, MapPin, Sun, Moon, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, FolderPlus, FilePlus, Edit3, Copy, Scissors, ClipboardPaste, Info, LayoutGrid, List, Volume2, VolumeX } from 'lucide-react';
 import { getMobileRegistryApps, getMobileAppClassification } from '../../registry/appRegistry';
 import { DEFAULT_WEATHER_COORDS, readCachedWeather, fetchLiveWeather } from '../../services/weatherService';
 import { buildFileMetadata, formatFileSize } from '../../system/filesystem/fileMetadata';
@@ -16,19 +16,20 @@ import {
 import { portfolioData } from '../../data/portfolioData';
 import { streamOsAiMessage, getOsAiSuggestedActions } from '../../services/osAiClient';
 import { useVoiceInput } from '../../hooks/useVoiceInput';
+import { useJarvisVoice } from '../../hooks/useJarvisVoice';
 
-const OsAiNeuralWave = ({ isStreaming, isListening, pulseSignal }) => {
+const OsAiNeuralWave = ({ isStreaming, isListening, isSpeaking, pulseSignal }) => {
   const canvasRef = useRef(null);
   const energyRef = useRef(0.35);
-  const activeRef = useRef(isStreaming || isListening);
+  const activeRef = useRef(isStreaming || isListening || isSpeaking);
   const reducedMotion = useSettingsStore((s) => Boolean(s.settings.accessibility?.reducedMotion));
 
   useEffect(() => {
-    activeRef.current = isStreaming || isListening;
-    if (isStreaming || isListening) {
+    activeRef.current = isStreaming || isListening || isSpeaking;
+    if (isStreaming || isListening || isSpeaking) {
       energyRef.current = Math.max(energyRef.current, 0.9);
     }
-  }, [isStreaming, isListening]);
+  }, [isStreaming, isListening, isSpeaking]);
 
   useEffect(() => {
     if (pulseSignal > 0) {
@@ -106,7 +107,7 @@ const OsAiNeuralWave = ({ isStreaming, isListening, pulseSignal }) => {
     <div className="lumia-neural-wave-wrap" aria-hidden="true">
       <canvas ref={canvasRef} className="lumia-neural-wave-canvas" />
       <div className="lumia-neural-wave-label">
-        {isListening ? 'LISTENING' : isStreaming ? 'STREAMING' : 'SYNCED'}
+        {isListening ? 'LISTENING' : isStreaming ? 'STREAMING' : isSpeaking ? 'SPEAKING' : 'SYNCED'}
       </div>
     </div>
   );
@@ -127,11 +128,23 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
   const endRef = useRef(null);
   const abortControllerRef = useRef(null);
   const activeReqIdRef = useRef(0);
+  const submitMessageRef = useRef(null);
+
+  const {
+    voiceEnabled,
+    toggleVoice,
+    isSpeaking,
+    speak,
+    stopSpeaking,
+  } = useJarvisVoice({ enabledByDefault: true });
 
   const { isSupported: voiceSupported, isListening, stopListening, toggleListening } = useVoiceInput({
-    onTranscript: (text) => {
+    onTranscript: (text, isFinal) => {
       setInput(text);
       setPulseSignal((n) => n + 1);
+      if (isFinal) {
+        submitMessageRef.current?.(text);
+      }
     },
     onError: (msg) => setStatusNote(msg),
   });
@@ -149,6 +162,7 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
 
   const handleClear = () => {
     stopListening();
+    stopSpeaking();
     activeReqIdRef.current += 1;
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
@@ -157,10 +171,10 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
     setMessages([INITIAL_MOBILE_OSAI_MSG]);
   };
 
-  const handleSend = async (e) => {
-    e.preventDefault();
+  const submitMessage = async (rawText) => {
     stopListening();
-    const trimmed = input.trim();
+    stopSpeaking();
+    const trimmed = (rawText ?? input).trim();
     if (!trimmed || isStreaming) return;
 
     abortControllerRef.current?.abort();
@@ -192,13 +206,15 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
       },
       onDone: () => {
         if (activeReqIdRef.current !== reqId) return;
+        let spokenText = '';
         setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId
-              ? { ...m, streaming: false, actions: getOsAiSuggestedActions(trimmed, m.text) }
-              : m
-          )
+          prev.map((m) => {
+            if (m.id !== assistantId) return m;
+            spokenText = m.text;
+            return { ...m, streaming: false, actions: getOsAiSuggestedActions(trimmed, m.text) };
+          })
         );
+        speak(spokenText);
         setIsStreaming(false);
         abortControllerRef.current = null;
       },
@@ -213,6 +229,7 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
               : m
           )
         );
+        speak(text);
         setStatusNote(reason);
         setIsStreaming(false);
         abortControllerRef.current = null;
@@ -224,24 +241,43 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
     }
   };
 
+  submitMessageRef.current = submitMessage;
+
+  const handleSend = (e) => {
+    e.preventDefault();
+    submitMessage(input);
+  };
+
   return (
     <div className="lumia-osai-shell">
       <div className="lumia-osai-topbar">
         <span style={{ fontSize: 13, color: 'var(--lumia-text-muted)' }}>
-          {isStreaming ? 'Streaming response...' : statusNote || 'OS AI Knowledge Shell'}
+          {isListening ? 'Listening for voice command...' : isStreaming ? 'Streaming response...' : isSpeaking ? 'Speaking...' : statusNote || 'OS AI Knowledge Shell'}
         </span>
-        <button
-          type="button"
-          className="lumia-metro-btn"
-          style={{ minHeight: 32, padding: '4px 12px' }}
-          onClick={handleClear}
-        >
-          <Trash2 size={13} /> Clear
-        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            type="button"
+            className={`lumia-metro-btn ${voiceEnabled ? 'primary' : ''}`}
+            style={{ minHeight: 32, padding: '4px 10px' }}
+            onClick={toggleVoice}
+            title={voiceEnabled ? 'Mute Jarvis voice' : 'Enable Jarvis voice'}
+            aria-label={voiceEnabled ? 'Mute Jarvis voice' : 'Enable Jarvis voice'}
+          >
+            {voiceEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
+          </button>
+          <button
+            type="button"
+            className="lumia-metro-btn"
+            style={{ minHeight: 32, padding: '4px 12px' }}
+            onClick={handleClear}
+          >
+            <Trash2 size={13} /> Clear
+          </button>
+        </div>
       </div>
 
       <div className="lumia-osai-scroll">
-        <OsAiNeuralWave isStreaming={isStreaming} isListening={isListening} pulseSignal={pulseSignal} />
+        <OsAiNeuralWave isStreaming={isStreaming} isListening={isListening} isSpeaking={isSpeaking} pulseSignal={pulseSignal} />
 
         <div className="lumia-osai-messages">
           {messages.map((m) => (
