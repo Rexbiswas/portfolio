@@ -96,15 +96,6 @@ export const MobileResumeApp = () => {
         >
           <Download size={14} /> Download PDF
         </a>
-        <a
-          href={resume.pdfPath}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="lumia-metro-btn"
-          style={{ textDecoration: 'none' }}
-        >
-          Open PDF <ExternalLink size={12} />
-        </a>
       </div>
 
       <div className="lumia-card">
