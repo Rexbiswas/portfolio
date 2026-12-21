@@ -16,13 +16,38 @@ export const LumiaStatusBar = ({ time }) => {
   });
 
   useEffect(() => {
+    const syncOnlineStatus = () => {
+      if (typeof navigator !== 'undefined') {
+        setIsOnline(Boolean(navigator.onLine));
+      }
+    };
     const handleOnline = () => setIsOnline(true);
     const handleOffline = () => setIsOnline(false);
+
+    syncOnlineStatus();
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    window.addEventListener('focus', syncOnlineStatus);
+    document.addEventListener('visibilitychange', syncOnlineStatus);
+
+    const conn = typeof navigator !== 'undefined'
+      ? navigator.connection || navigator.mozConnection || navigator.webkitConnection
+      : null;
+    if (conn && typeof conn.addEventListener === 'function') {
+      conn.addEventListener('change', syncOnlineStatus);
+    }
+
+    const intervalId = setInterval(syncOnlineStatus, 3000);
+
     return () => {
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('focus', syncOnlineStatus);
+      document.removeEventListener('visibilitychange', syncOnlineStatus);
+      if (conn && typeof conn.removeEventListener === 'function') {
+        conn.removeEventListener('change', syncOnlineStatus);
+      }
+      clearInterval(intervalId);
     };
   }, []);
 
@@ -70,9 +95,12 @@ export const LumiaStatusBar = ({ time }) => {
             <span>Airplane</span>
           </span>
         ) : (
-          <span className="lumia-status-pill" title={isOnline ? 'Wi-Fi connected' : 'Offline'}>
+          <span
+            className="lumia-status-pill"
+            title={isOnline ? 'Wi-Fi connected' : 'Offline'}
+            aria-label={isOnline ? 'Wi-Fi connected' : 'Offline'}
+          >
             {isOnline ? <Wifi size={13} /> : <WifiOff size={13} />}
-            {!isOnline && <span>Offline</span>}
           </span>
         )}
       </div>
