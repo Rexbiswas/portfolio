@@ -1,39 +1,37 @@
 import React, { useState, useEffect } from 'react';
 import { useStore } from '../store';
+import { portfolioData } from '../data/portfolioData';
 
 export const AboutMe = () => {
-  const { windows } = useStore();
-  const isOpen = windows.aboutMe.isOpen;
-  const isMinimized = windows.aboutMe.isMinimized;
+  const customContent = useStore((s) => s.windows.aboutMe?.content);
+  const { profile, professionalSummary, education, certifications } = portfolioData;
+  const defaultText = `${profile.name} | ${profile.role}\n${profile.location} | ${profile.email} | ${profile.phone}\n\nSUMMARY\n${professionalSummary}\n\nEDUCATION\n${education.map(e => `• ${e.institution} — ${e.degree} (${e.period})`).join('\n')}\n\nCERTIFICATIONS\n${certifications.map(c => `• ${c.title} — ${c.issuer} (${c.date})`).join('\n')}`;
+  const fullText = customContent !== undefined && customContent !== null ? customContent : defaultText;
 
-  const defaultText = `Rishi Biswas | Full-Stack Developer \nI build complete, production-ready web applications from the database layer right up to the user interface. Specializing in modern JavaScript frameworks and scalable backend architectures, I focus on performance, clean code, and creating unique user experiences that stand out.`;
-  const fullText = windows.aboutMe.content !== undefined && windows.aboutMe.content !== null
-    ? windows.aboutMe.content
-    : defaultText;
-  const [displayedText, setDisplayedText] = useState('');
+  const [charCount, setCharCount] = useState(0);
 
   useEffect(() => {
-    if (!isOpen || isMinimized) {
-      setDisplayedText('');
-      return;
-    }
+    setCharCount(0);
+    let rafId = 0;
+    const start = performance.now();
+    const charsPerSecond = 75;
 
-    setDisplayedText('');
-    let index = 0;
-    const interval = setInterval(() => {
-      if (index < fullText.length) {
-        const nextChar = fullText[index];
-        setDisplayedText((prev) => prev + nextChar);
-        index++;
-      } else {
-        clearInterval(interval);
+    const step = (now) => {
+      const elapsedSec = (now - start) / 1000;
+      const nextCount = Math.min(fullText.length, Math.max(1, Math.floor(elapsedSec * charsPerSecond)));
+      setCharCount(nextCount);
+      if (nextCount < fullText.length) {
+        rafId = requestAnimationFrame(step);
       }
-    }, 25); // 25ms per character for snappy typing animation
+    };
 
-    return () => clearInterval(interval);
-  }, [isOpen, isMinimized]);
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [fullText]);
 
-  const isDefaultAboutMe = windows.aboutMe.content === undefined || windows.aboutMe.content === null;
+  const displayedText = fullText.slice(0, charCount);
+  const isTyping = charCount < fullText.length;
+  const isDefaultAboutMe = customContent === undefined || customContent === null;
 
   return (
     <div className="window-content-pane win-border-inset" style={{ height: '100%', display: 'flex', backgroundColor: '#ffffff', overflow: 'hidden' }}>
@@ -65,14 +63,14 @@ export const AboutMe = () => {
             borderRadius: '2px'
           }}>
             <img
-              src="https://ik.imagekit.io/c4aufc4vx/rishi_biswas_full_stack.jpg"
-              alt="Rishi Biswas"
+              src={profile.avatar}
+              alt={profile.name}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
           <div style={{ textAlign: 'center', fontFamily: '"MS Sans Serif", Tahoma, sans-serif' }}>
-            <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#000080', lineHeight: '1.2' }}>Rishi Biswas</div>
-            <div style={{ fontSize: '10px', color: '#555555', marginTop: '3px' }}>Full-Stack Dev</div>
+            <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#000080', lineHeight: '1.2' }}>{profile.name}</div>
+            <div style={{ fontSize: '10px', color: '#555555', marginTop: '3px' }}>{profile.role}</div>
           </div>
         </div>
       )}
@@ -82,7 +80,7 @@ export const AboutMe = () => {
         <textarea
           className="notepad-textarea"
           readOnly
-          value={displayedText}
+          value={isTyping ? `${displayedText}▌` : displayedText}
           style={{
             width: '100%',
             height: '100%',
@@ -96,7 +94,9 @@ export const AboutMe = () => {
             resize: 'none',
             backgroundColor: '#ffffff',
             color: '#000000',
-            boxSizing: 'border-box'
+            boxSizing: 'border-box',
+            userSelect: 'text',
+            cursor: 'text'
           }}
         />
       </div>

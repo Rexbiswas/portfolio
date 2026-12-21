@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { useStore } from '../store';
 
 // 4-Color Waving Windows Flag SVG (matching reference images)
@@ -125,7 +125,8 @@ export const BootScreen = () => {
         } else {
           newWidths[word] = isMobileSize ? 110 : 150;
         }
-      } catch (e) {
+      } catch (err) {
+        console.warn('Canvas text measurement unavailable:', err);
         newWidths[word] = isMobileSize ? 110 : 150;
       }
     });
@@ -164,19 +165,19 @@ export const BootScreen = () => {
     return () => clearTimeout(timer);
   }, [phase, effectiveOS]);
 
-  const handleLogin = () => {
+  const handleLogin = useCallback(() => {
     if (isLoggingIn) return;
     setIsLoggingIn(true);
     setTimeout(() => {
       setBooting(false);
     }, 400);
-  };
+  }, [isLoggingIn, setBooting]);
 
   // Keyboard shortcut listener to log in
   useEffect(() => {
     if (effectiveOS === 'lumia') return;
 
-    const handleKeyDown = (e) => {
+    const handleKeyDown = () => {
       if (phase === 'welcome') {
         handleLogin();
       }
@@ -184,7 +185,7 @@ export const BootScreen = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [phase, effectiveOS, isLoggingIn]);
+  }, [phase, effectiveOS, handleLogin]);
 
   // Lumia Rendering path
   if (effectiveOS === 'lumia') {
@@ -249,13 +250,13 @@ export const BootScreen = () => {
             <div style={{ backgroundColor: '#ffffff' }} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', fontSize: isMobileSize ? '24px' : '32px', fontWeight: '300', height: isMobileSize ? '36px' : '48px' }}>
-            <motion.div
+            <Motion.div
               animate={{ width: widths[welcomeTranslations[welcomeIndex]] || (isMobileSize ? 100 : 140) }}
               transition={{ duration: 0.35, ease: [0.77, 0, 0.175, 1] }}
               style={{ position: 'relative', height: isMobileSize ? '36px' : '48px', overflow: 'hidden', marginRight: '8px' }}
             >
               <AnimatePresence>
-                <motion.span
+                <Motion.span
                   key={welcomeIndex}
                   initial={{ y: '100%', opacity: 0 }}
                   animate={{ y: '0%', opacity: 1 }}
@@ -264,9 +265,9 @@ export const BootScreen = () => {
                   style={{ position: 'absolute', left: 0, top: 0, whiteSpace: 'nowrap', height: '100%', display: 'flex', alignItems: 'center' }}
                 >
                   {welcomeTranslations[welcomeIndex]}
-                </motion.span>
+                </Motion.span>
               </AnimatePresence>
-            </motion.div>
+            </Motion.div>
           </div>
         </div>
       </div>
@@ -332,7 +333,7 @@ export const BootScreen = () => {
 
   // --- Phase 2: Windows 98 / XP Welcome Login Screen (Image 1 Vibe) ---
   return (
-    <motion.div
+    <Motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: isLoggingIn ? 0 : 1 }}
       transition={{ duration: 0.4 }}
@@ -420,7 +421,7 @@ export const BootScreen = () => {
 
           {/* Right Side: User Login Card */}
           <div style={{ width: '45%', display: 'flex', justifyContent: 'flex-start' }}>
-            <motion.div
+            <Motion.div
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               onClick={handleLogin}
@@ -473,7 +474,7 @@ export const BootScreen = () => {
                   Click to log in
                 </span>
               </div>
-            </motion.div>
+            </Motion.div>
           </div>
         </div>
       </div>
@@ -504,6 +505,6 @@ export const BootScreen = () => {
           After logging in, you can explore projects, skills, and files on my computer.
         </div>
       </div>
-    </motion.div>
+    </Motion.div>
   );
 };

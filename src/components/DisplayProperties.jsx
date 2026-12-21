@@ -1,5 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { useStore } from '../store';
+import { SHORTCUT_SCOPES } from '../system/keyboard/shortcutScopes';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 
 const PRESET_COLORS = [
   { name: 'Classic Teal', value: '#008080' },
@@ -9,6 +11,7 @@ const PRESET_COLORS = [
 
 export const DisplayProperties = () => {
   const { 
+    focusedWindow,
     wallpaperType, 
     wallpaperColor, 
     wallpaperImage, 
@@ -43,6 +46,24 @@ export const DisplayProperties = () => {
     });
     closeWindow('displayProperties');
   };
+
+  useKeyboardShortcuts(
+    [
+      {
+        combo: 'Escape',
+        scope: SHORTCUT_SCOPES.DISPLAY_PROPERTIES,
+        when: () => focusedWindow === 'displayProperties',
+        handler: () => closeWindow('displayProperties'),
+      },
+      {
+        combo: 'Enter',
+        scope: SHORTCUT_SCOPES.DISPLAY_PROPERTIES,
+        when: () => focusedWindow === 'displayProperties',
+        handler: handleOk,
+      },
+    ],
+    [focusedWindow, selectedType, selectedColor, selectedImage, selectedImageMode]
+  );
 
   const handleReset = () => {
     resetWallpaperSettings();

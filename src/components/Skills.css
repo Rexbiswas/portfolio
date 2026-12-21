@@ -1,0 +1,421 @@
+.win98-skills-browser {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background-color: #c0c0c0;
+  color: #000000;
+  font-family: "MS Sans Serif", Tahoma, Arial, sans-serif;
+  font-size: 11px;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+/* Classic Menu Bar */
+.win98-skills-menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 4px;
+  background-color: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.win98-skills-menu-trigger {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 2px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  cursor: default;
+}
+
+.win98-skills-menu-trigger:hover,
+.win98-skills-menu-trigger.open {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-skills-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 170px;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  padding: 2px;
+  z-index: 50;
+}
+
+.win98-skills-dropdown-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  cursor: default;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.win98-skills-dropdown-item:hover:not(:disabled) {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-skills-dropdown-item:disabled {
+  color: #808080;
+}
+
+.win98-skills-dropdown-sep {
+  height: 1px;
+  background-color: #808080;
+  border-bottom: 1px solid #ffffff;
+  margin: 3px 2px;
+}
+
+/* Navigation Toolbar */
+.win98-skills-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #808080;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+
+.win98-skills-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 7px;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  cursor: pointer;
+}
+
+.win98-skills-nav-btn:active:not(:disabled) {
+  border-top: 1px solid #404040;
+  border-left: 1px solid #404040;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  padding: 4px 6px 2px 8px;
+}
+
+.win98-skills-nav-btn:disabled {
+  color: #808080;
+  cursor: default;
+}
+
+/* Address Bar */
+.win98-skills-address-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid #808080;
+  flex-shrink: 0;
+}
+
+.win98-skills-address-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 2px 6px;
+  min-width: 0;
+}
+
+.win98-skills-address-text {
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: text;
+}
+
+/* Browser Content Viewport */
+.win98-skills-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  margin: 4px;
+  padding: 12px 14px;
+  user-select: text;
+}
+
+.win98-skills-viewport.text-large {
+  font-size: 12px;
+}
+
+/* Retro Page Header */
+.win98-skills-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #c0c0c0;
+  margin-bottom: 10px;
+}
+
+.win98-skills-badge {
+  width: 34px;
+  height: 34px;
+  background-color: #000080;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-top: 1px solid #1084d0;
+  border-left: 1px solid #1084d0;
+  border-right: 1px solid #000040;
+  border-bottom: 1px solid #000040;
+}
+
+/* Classic Raised Windows 98 Category Tabs */
+.win98-skills-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  flex-wrap: wrap;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 2;
+}
+
+.win98-skills-tab {
+  padding: 4px 12px;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 1px solid #808080;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  cursor: pointer;
+}
+
+.win98-skills-tab.active {
+  background-color: #f4f4f4;
+  border-bottom: 2px solid #f4f4f4;
+  padding-top: 6px;
+  font-weight: bold;
+}
+
+.win98-skills-tabpanel {
+  background-color: #f4f4f4;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* HTML Fieldsets & Legends */
+.win98-skills-fieldset {
+  border: 1px solid #808080;
+  box-shadow: inset 1px 1px 0 #ffffff;
+  margin: 0;
+  padding: 8px 10px 10px;
+}
+
+.win98-skills-fieldset legend {
+  padding: 0 5px;
+  font-weight: bold;
+  color: #000080;
+  font-size: 11px;
+}
+
+.win98-skill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 6px;
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.win98-skill-row:hover {
+  background-color: #e4e8f2;
+}
+
+.win98-skill-row.selected {
+  background-color: #000080;
+  color: #ffffff;
+}
+
+.win98-skill-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 16-Segment Navy Progress Bar */
+.win98-skill-meter-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.win98-skill-segments {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  background-color: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+.win98-skill-seg {
+  width: 5px;
+  height: 9px;
+  background-color: #dcdcdc;
+}
+
+.win98-skill-seg.filled {
+  background-color: #000080;
+}
+
+.win98-skill-row.selected .win98-skill-seg.filled {
+  background-color: #1084d0;
+}
+
+/* Core Capabilities List */
+.win98-cap-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.win98-cap-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  line-height: 1.35;
+}
+
+.win98-cap-check {
+  width: 11px;
+  height: 11px;
+  margin-top: 1px;
+  background-color: #ffffff;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: bold;
+  color: #000080;
+  flex-shrink: 0;
+}
+
+/* Status Bar */
+.win98-skills-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  flex-shrink: 0;
+}
+
+.win98-skills-status-pane {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  padding: 2px 6px;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win98-skills-activity {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  padding: 2px 4px;
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+.win98-skills-act-cell {
+  width: 6px;
+  height: 8px;
+  background-color: #a0a0a0;
+}
+
+.win98-skills-act-cell.active {
+  background-color: #000080;
+}
+
+@media (max-width: 480px) {
+  .win98-skill-seg {
+    width: 3px;
+  }
+}

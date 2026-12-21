@@ -102,6 +102,73 @@ export const FileTextIcon = ({ size = 32 }) => (
   </svg>
 );
 
+export const HtmlFileIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Document sheet */}
+    <path d="M5 3H21L27 9V29H5V3Z" fill="#ffffff" stroke="#808080" strokeWidth="1.5" />
+    <path d="M21 3V9H27" fill="#d0d0d0" stroke="#808080" strokeWidth="1.5" />
+    {/* Orange HTML Tag Banner */}
+    <rect x="7" y="11" width="18" height="10" rx="1.5" fill="#E44D26" />
+    {/* Angle Brackets </> */}
+    <path d="M11 14L9 16L11 18" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M14 18L16 14" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+    <path d="M19 14L21 16L19 18" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+    {/* HTML text */}
+    <text x="16" y="26" textAnchor="middle" fill="#E44D26" fontSize="5.5" fontFamily="sans-serif" fontWeight="bold">HTML</text>
+  </svg>
+);
+
+export const CssFileIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Document sheet */}
+    <path d="M5 3H21L27 9V29H5V3Z" fill="#ffffff" stroke="#808080" strokeWidth="1.5" />
+    <path d="M21 3V9H27" fill="#d0d0d0" stroke="#808080" strokeWidth="1.5" />
+    {/* Blue CSS Banner */}
+    <rect x="7" y="11" width="18" height="10" rx="1.5" fill="#264DE4" />
+    {/* Curly braces { } */}
+    <path d="M12 13.5C11 13.5 10.5 14 10.5 15C10.5 15.5 10 16 9.5 16C10 16 10.5 16.5 10.5 17C10.5 18 11 18.5 12 18.5" stroke="#ffffff" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+    <path d="M20 13.5C21 13.5 21.5 14 21.5 15C21.5 15.5 22 16 22.5 16C22 16 21.5 16.5 21.5 17C21.5 18 21 18.5 20 18.5" stroke="#ffffff" strokeWidth="1.3" strokeLinecap="round" fill="none" />
+    <path d="M15 14H17M14.5 18H17.5" stroke="#ffffff" strokeWidth="1" strokeLinecap="round" />
+    {/* CSS text */}
+    <text x="16" y="26" textAnchor="middle" fill="#264DE4" fontSize="6" fontFamily="sans-serif" fontWeight="bold">CSS</text>
+  </svg>
+);
+
+export const JsFileIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Document sheet */}
+    <path d="M5 3H21L27 9V29H5V3Z" fill="#ffffff" stroke="#808080" strokeWidth="1.5" />
+    <path d="M21 3V9H27" fill="#d0d0d0" stroke="#808080" strokeWidth="1.5" />
+    {/* Yellow JS Banner */}
+    <rect x="7" y="11" width="18" height="10" rx="1.5" fill="#F7DF1E" />
+    {/* JS text */}
+    <text x="16" y="19" textAnchor="middle" fill="#111111" fontSize="8" fontFamily="sans-serif" fontWeight="900" letterSpacing="-0.5">JS</text>
+    {/* JS text bottom */}
+    <text x="16" y="26" textAnchor="middle" fill="#D4AC0D" fontSize="5.5" fontFamily="sans-serif" fontWeight="bold">SCRIPT</text>
+  </svg>
+);
+
+export const BrowserIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Outer circle */}
+    <circle cx="16" cy="16" r="14" fill="#ffffff" />
+    {/* Red Top Sector */}
+    <path d="M16 2C21.4 2 26 5 28.3 9.4L16 16L9.6 5.2C11.5 3.2 13.6 2 16 2Z" fill="#EA4335" />
+    {/* Green Right/Bottom Sector */}
+    <path d="M28.3 9.4C29.4 11.4 30 13.6 30 16C30 23.7 23.7 30 16 30C15 30 14 29.9 13.1 29.7L18.8 19.8L16 16L28.3 9.4Z" fill="#34A853" />
+    {/* Yellow Left Sector */}
+    <path d="M9.6 5.2L16 16L18.8 19.8L8.6 26.2C4.6 23.2 2 18.4 2 13C2 9.5 3.3 6.3 5.6 3.9L9.6 5.2Z" fill="#FBBC05" />
+    {/* Center White Ring & Blue Circle */}
+    <circle cx="16" cy="16" r="6.5" fill="#ffffff" />
+    <circle cx="16" cy="16" r="5" fill="#1A73E8" />
+  </svg>
+);
+
+export const getFileIcon = (fileName = '', size = 32) => {
+  if (!fileName) return <NotepadIcon size={size} />;
+  return <NotepadIcon size={size} />;
+};
+
 export const NotepadIcon = ({ size = 32, className = '', ...props }) => (
   <svg
     width={size}
@@ -862,5 +929,245 @@ export const FxReloadIcon = ({ size = 18, color = '#666' }) => (
     <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
   </svg>
 );
+
+export const RecycleBinIcon = ({ size = 32, isFull = false, className = '', ...props }) => {
+  const uid = isFull ? 'f' : 'e';
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      style={{ overflow: 'visible' }}
+      {...props}
+    >
+      <defs>
+        <linearGradient id={`rbLeft_${uid}`} x1="8" y1="12" x2="26" y2="41" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.62" />
+          <stop offset="55%" stopColor="#E5E7EB" stopOpacity="0.48" />
+          <stop offset="100%" stopColor="#CBD5E1" stopOpacity="0.58" />
+        </linearGradient>
+        <linearGradient id={`rbRight_${uid}`} x1="27" y1="14" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#F1F5F9" stopOpacity="0.42" />
+          <stop offset="100%" stopColor="#94A3B8" stopOpacity="0.52" />
+        </linearGradient>
+        <linearGradient id={`rbInside_${uid}`} x1="24" y1="8" x2="24" y2="38" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#94A3B8" stopOpacity="0.28" />
+          <stop offset="100%" stopColor="#64748B" stopOpacity="0.44" />
+        </linearGradient>
+      </defs>
+
+      {/* Subtle ground shadow */}
+      <polygon points="14,39 28,43.5 39,38 25,34.5" fill="#000000" fillOpacity="0.22" />
+
+      {/* Back inner faces visible through frosted glass */}
+      <polygon points="8.5,12.5 22,7.5 39.5,12 26,17.5" fill={`url(#rbInside_${uid})`} />
+      <polygon points="22,7.5 39.5,12 36.2,37 23,33.5" fill="#64748B" fillOpacity="0.22" />
+
+      {/* Solid light-grey base tray */}
+      <polygon points="13,37.5 26.5,41.8 36.8,37.2 23.5,33.5" fill="#CBD5E1" />
+      <polygon points="13,37.5 26.5,41.8 26.5,43.4 13,39.1" fill="#94A3B8" />
+      <polygon points="26.5,41.8 36.8,37.2 36.8,38.8 26.5,43.4" fill="#64748B" />
+
+      {/* If FULL: Crumpled paper sheets inside */}
+      {isFull && (
+        <g>
+          <polygon points="15,15 19,8 27,10 24,18" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="0.7" />
+          <polygon points="22,17 28,9 34,12 30,19" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="0.7" />
+          <ellipse cx="22" cy="24" rx="5.5" ry="4" fill="#FFFFFF" fillOpacity="0.65" />
+          <ellipse cx="27" cy="29" rx="4.5" ry="3.5" fill="#E2E8F0" fillOpacity="0.55" />
+        </g>
+      )}
+
+      {/* Front-left frosted glass panel */}
+      <polygon
+        points="8.5,12.5 26,17.5 26.5,41.8 13,37.5"
+        fill={`url(#rbLeft_${uid})`}
+        stroke="#FFFFFF"
+        strokeOpacity="0.65"
+        strokeWidth="0.7"
+      />
+
+      {/* Front-right frosted glass panel */}
+      <polygon
+        points="26,17.5 39.5,12 36.8,37.2 26.5,41.8"
+        fill={`url(#rbRight_${uid})`}
+        stroke="#FFFFFF"
+        strokeOpacity="0.55"
+        strokeWidth="0.7"
+      />
+
+      {/* Crisp white angled top rim */}
+      <polygon
+        points="8.5,12.5 22,7.5 39.5,12 26,17.5"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+
+      {/* Classic bold blue Windows 10/11 recycling arrows on front-left face */}
+      <g transform="translate(11.5, 20.5) skewY(13)">
+        {/* Top-left to top-right arrow */}
+        <path d="M 3.2 3.2 L 5.6 0.4 L 9.2 1.8 L 7.6 3.5 L 5.4 2.7 L 4.5 4.2 Z" fill="#0078D4" />
+        <polygon points="8.9,0.3 10.1,3.9 6.6,3.5" fill="#1890FF" />
+        {/* Right-down arrow */}
+        <path d="M 10.1 5.0 L 11.4 8.2 L 8.7 10.6 L 7.6 9.1 L 9.0 7.8 L 8.2 5.9 Z" fill="#0078D4" />
+        <polygon points="9.6,11.3 6.2,10.5 8.1,7.7" fill="#1890FF" />
+        {/* Left-up arrow */}
+        <path d="M 5.4 10.3 L 2.2 9.4 L 1.2 5.8 L 3.0 5.5 L 3.6 7.5 L 5.6 8.1 Z" fill="#0078D4" />
+        <polygon points="0.6,6.8 2.4,3.7 4.4,6.4" fill="#1890FF" />
+      </g>
+    </svg>
+  );
+};
+
+// Classic Windows Delete Confirmation Icon (Paper flying into Recycle Bin)
+export const RetroDeleteConfirmIcon = ({ size = 36 }) => (
+  <svg width={size} height={size} viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Ground shadow */}
+    <ellipse cx="22" cy="33" rx="10" ry="2" fill="#000000" fillOpacity="0.2" />
+    
+    {/* Small Recycle Bin */}
+    <path d="M15 17L17 32C17.2 33 26.8 33 27 32L29 17Z" fill="#B0B0B0" stroke="#404040" strokeWidth="1" />
+    <path d="M16 18L17.5 31.5C18 32.2 26 32.2 26.5 31.5L28 18Z" fill="#D4D0C8" />
+    {/* Bin rim */}
+    <ellipse cx="22" cy="17" rx="7" ry="2" fill="#E8E8E8" stroke="#404040" strokeWidth="1" />
+    {/* Mobius / recycling arrows on bin */}
+    <path d="M20 23L22 21L24 23M24 23V26M20 26H24" stroke="#0055AA" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
+    
+    {/* Flying Document */}
+    <g transform="translate(4, 3) rotate(-15)">
+      {/* Doc Shadow */}
+      <rect x="2" y="2" width="13" height="17" fill="#000000" fillOpacity="0.15" />
+      {/* Doc White Page */}
+      <path d="M1 1H10L14 5V18H1V1Z" fill="#FFFFFF" stroke="#404040" strokeWidth="1" />
+      {/* Folded Corner */}
+      <path d="M10 1V5H14" fill="#C0C0C0" stroke="#404040" strokeWidth="1" />
+      {/* Text Lines */}
+      <rect x="3" y="6" width="8" height="1.2" fill="#000080" />
+      <rect x="3" y="9" width="9" height="1.2" fill="#808080" />
+      <rect x="3" y="12" width="7" height="1.2" fill="#808080" />
+      <rect x="3" y="15" width="8" height="1.2" fill="#808080" />
+    </g>
+
+    {/* Dynamic Action / Motion Arc */}
+    <path d="M13 14 C14 10, 19 10, 20 14" stroke="#000080" strokeWidth="1.2" strokeDasharray="2 1.5" strokeLinecap="round" fill="none" />
+    <path d="M19 12.5L20.5 14.5L18.5 15" fill="#000080" />
+  </svg>
+);
+
+// Classic Windows Warning Icon (Yellow triangle with exclamation mark)
+export const RetroWarningIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    {/* Shadow */}
+    <path d="M17 3L30 27H4L17 3Z" fill="#000000" fillOpacity="0.2" transform="translate(1, 1)" />
+    {/* Yellow Triangle */}
+    <path d="M16 3L29 27H3L16 3Z" fill="#FFCC00" stroke="#000000" strokeWidth="1.5" strokeLinejoin="round" />
+    {/* Inner highlight */}
+    <path d="M16 6L26.5 25.5H5.5L16 6Z" fill="#FFE040" />
+    {/* Exclamation Mark */}
+    <rect x="14.5" y="11" width="3" height="8" rx="1" fill="#000000" />
+    <circle cx="16" cy="22.5" r="1.6" fill="#000000" />
+  </svg>
+);
+
+// Classic Windows Question Mark Icon (Blue sphere with white question mark)
+export const RetroQuestionIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="retroQuestGrad" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stopColor="#4A90E2" />
+        <stop offset="60%" stopColor="#0044AA" />
+        <stop offset="100%" stopColor="#001F5C" />
+      </radialGradient>
+    </defs>
+    {/* Drop shadow */}
+    <circle cx="17" cy="17" r="13" fill="#000000" fillOpacity="0.2" />
+    {/* Blue Circle */}
+    <circle cx="16" cy="16" r="13" fill="url(#retroQuestGrad)" stroke="#001F5C" strokeWidth="1" />
+    {/* Top-left specular highlight */}
+    <ellipse cx="12" cy="10" rx="6" ry="3" fill="#FFFFFF" fillOpacity="0.35" transform="rotate(-25 12 10)" />
+    {/* Bold white Question Mark */}
+    <path d="M12.5 11.5 C12.5 9 14 7.5 16 7.5 C18 7.5 19.5 9 19.5 11 C19.5 13 18 14 16.5 15.5 V17" stroke="#FFFFFF" strokeWidth="3" strokeLinecap="round" />
+    <circle cx="16.5" cy="21.5" r="1.8" fill="#FFFFFF" />
+  </svg>
+);
+
+// Classic Windows Error / Stop Icon (Red circle with white cross)
+export const RetroErrorIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="retroErrGrad" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stopColor="#FF4D4D" />
+        <stop offset="70%" stopColor="#CC0000" />
+        <stop offset="100%" stopColor="#880000" />
+      </radialGradient>
+    </defs>
+    <circle cx="17" cy="17" r="13" fill="#000000" fillOpacity="0.2" />
+    <circle cx="16" cy="16" r="13" fill="url(#retroErrGrad)" stroke="#660000" strokeWidth="1" />
+    <ellipse cx="12" cy="10" rx="6" ry="3" fill="#FFFFFF" fillOpacity="0.35" transform="rotate(-25 12 10)" />
+    {/* White X */}
+    <path d="M11 11L21 21M21 11L11 21" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
+  </svg>
+);
+
+// Classic Windows Info Icon (Blue circle with white i)
+export const RetroInfoIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="retroInfoGrad" cx="35%" cy="35%" r="65%">
+        <stop offset="0%" stopColor="#4A90E2" />
+        <stop offset="60%" stopColor="#0044AA" />
+        <stop offset="100%" stopColor="#001F5C" />
+      </radialGradient>
+    </defs>
+    <circle cx="17" cy="17" r="13" fill="#000000" fillOpacity="0.2" />
+    <circle cx="16" cy="16" r="13" fill="url(#retroInfoGrad)" stroke="#001F5C" strokeWidth="1" />
+    <ellipse cx="12" cy="10" rx="6" ry="3" fill="#FFFFFF" fillOpacity="0.35" transform="rotate(-25 12 10)" />
+    {/* White 'i' */}
+    <circle cx="16" cy="10.5" r="1.8" fill="#FFFFFF" />
+    <rect x="14.5" y="14" width="3" height="8" rx="1" fill="#FFFFFF" />
+    <rect x="13" y="14" width="3" height="2" fill="#FFFFFF" />
+    <rect x="13" y="20" width="6" height="2" fill="#FFFFFF" />
+  </svg>
+);
+
+export const AddressBookIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect x="6" y="4" width="20" height="24" fill="#804000" stroke="#000000" strokeWidth="1" />
+    <rect x="7" y="5" width="18" height="22" fill="#c08040" />
+    <rect x="4" y="6" width="4" height="3" fill="#ffff00" stroke="#000" strokeWidth="0.7" />
+    <rect x="4" y="12" width="4" height="3" fill="#00ff00" stroke="#000" strokeWidth="0.7" />
+    <rect x="4" y="18" width="4" height="3" fill="#00ffff" stroke="#000" strokeWidth="0.7" />
+    <rect x="10" y="7" width="13" height="18" fill="#ffffff" stroke="#808080" strokeWidth="0.8" />
+    <circle cx="16.5" cy="12" r="2.5" fill="#000080" />
+    <path d="M12.5 18.5C12.5 16.5 14.2 15.5 16.5 15.5C18.8 15.5 20.5 16.5 20.5 18.5" fill="#000080" />
+    <rect x="12" y="20.5" width="9" height="1.5" fill="#808080" />
+  </svg>
+);
+
+export const DriveIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M4 12L8 7H24L28 12V23H4V12Z" fill="#c0c0c0" stroke="#000000" strokeWidth="1" />
+    <rect x="4" y="14" width="24" height="9" fill="#808080" stroke="#000000" strokeWidth="1" />
+    <rect x="6" y="16" width="20" height="5" fill="#c0c0c0" />
+    <rect x="8" y="18" width="10" height="1.5" fill="#000000" />
+    <rect x="22" y="18" width="2.5" height="1.5" fill="#00ff00" />
+  </svg>
+);
+
+export const SearchWinIcon = ({ size = 32 }) => (
+  <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="13" cy="13" r="8" fill="#a6caf0" stroke="#000080" strokeWidth="2" />
+    <circle cx="10.5" cy="10.5" r="2.5" fill="#ffffff" fillOpacity="0.7" />
+    <path d="M19 19L27 27" stroke="#804000" strokeWidth="4" strokeLinecap="round" />
+    <path d="M19 19L27 27" stroke="#c08040" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
 
 

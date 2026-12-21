@@ -1,40 +1,83 @@
-import React, { useState } from 'react';
-import { useStore } from '../store';
+import React, { useState, useEffect, useRef } from 'react';
+import { useStore, notify } from '../store';
 import { ShutdownIcon } from './Icons';
 
+const SHUTDOWN_OPTIONS = ['shutdown', 'restart', 'logoff', 'standby', 'msdos'];
+
 export const ShutdownDialog = () => {
-  const { isShutdownDialogOpen, closeShutdownDialog, setSystemMode, setActiveOS, setBooting } = useStore();
-  const [selectedOption, setSelectedOption] = useState('shutdown'); // 'shutdown', 'restart', 'msdos', 'lumia'
+  const { isShutdownDialogOpen, closeShutdownDialog, setSystemMode, lockSession } = useStore();
+  const [selectedOption, setSelectedOption] = useState('shutdown');
+  const dialogRef = useRef(null);
+  const previousFocusRef = useRef(null);
+
+  useEffect(() => {
+    if (!isShutdownDialogOpen) return;
+    previousFocusRef.current = document.activeElement;
+    const firstRadio = dialogRef.current?.querySelector('input[type="radio"]:checked');
+    firstRadio?.focus();
+    return () => {
+      previousFocusRef.current?.focus?.();
+    };
+  }, [isShutdownDialogOpen]);
 
   if (!isShutdownDialogOpen) return null;
 
   const handleOK = () => {
     if (selectedOption === 'shutdown') {
       setSystemMode('shutdown');
-      // Attempt window close, will fall back to safe shutdown screen if blocked by browser
-      setTimeout(() => {
-        try {
-          window.close();
-        } catch (e) {
-          console.warn("Browser blocked window.close():", e);
-        }
-      }, 1500);
+      closeShutdownDialog();
     } else if (selectedOption === 'restart') {
       setSystemMode('normal');
       window.location.reload();
+    } else if (selectedOption === 'logoff') {
+      closeShutdownDialog();
+      lockSession();
+      notify({ type: 'info', title: 'Windows', message: 'Logged off simulated session.' });
+    } else if (selectedOption === 'standby') {
+      closeShutdownDialog();
+      lockSession();
+      notify({ type: 'info', title: 'Windows', message: 'Entered simulated Stand by mode.' });
     } else if (selectedOption === 'msdos') {
       setSystemMode('msdos');
-    } else if (selectedOption === 'lumia') {
-      setBooting(true);
-      setActiveOS('lumia');
       closeShutdownDialog();
+    }
+  };
+
+  const handleDialogKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeShutdownDialog();
+      return;
+    }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const idx = SHUTDOWN_OPTIONS.indexOf(selectedOption);
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      const next = SHUTDOWN_OPTIONS[(idx + delta + SHUTDOWN_OPTIONS.length) % SHUTDOWN_OPTIONS.length];
+      setSelectedOption(next);
+      return;
+    }
+    if (e.key === 'Enter') {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'BUTTON' && document.activeElement?.textContent === 'Cancel') {
+        closeShutdownDialog();
+      } else {
+        e.preventDefault();
+        handleOK();
+      }
     }
   };
 
   return (
     <div 
+      data-retro-modal="true"
       className="shutdown-dialog-overlay" 
       onClick={closeShutdownDialog}
+      onKeyDown={handleDialogKeyDown}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shut Down Windows"
       style={{
         position: 'fixed',
         top: 0,
@@ -46,6 +89,7 @@ export const ShutdownDialog = () => {
       }}
     >
       <div 
+        ref={dialogRef}
         className="shutdown-dialog win-border-outset" 
         onClick={(e) => e.stopPropagation()}
         style={{
@@ -139,12 +183,34 @@ export const ShutdownDialog = () => {
                 <input 
                   type="radio" 
                   name="shutdown-opt" 
+                  value="logoff"
+                  checked={selectedOption === 'logoff'}
+                  onChange={() => setSelectedOption('logoff')}
+                  style={{ margin: 0 }}
+                />
+                <span><u>L</u>og off Rishi Biswas...</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'default' }}>
+                <input 
+                  type="radio" 
+                  name="shutdown-opt" 
+                  value="standby"
+                  checked={selectedOption === 'standby'}
+                  onChange={() => setSelectedOption('standby')}
+                  style={{ margin: 0 }}
+                />
+                <span>Stand <u>b</u>y</span>
+              </label>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'default' }}>
+                <input 
+                  type="radio" 
+                  name="shutdown-opt" 
                   value="msdos"
                   checked={selectedOption === 'msdos'}
                   onChange={() => setSelectedOption('msdos')}
                   style={{ margin: 0 }}
                 />
-                <span>Restart the computer in <u>M</u>S-DOS mode?</span>
+                <span>Restart in <u>M</u>S-DOS mode?</span>
               </label>
             </div>
           </div>

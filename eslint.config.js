@@ -30,4 +30,12 @@ export default [
       ],
     },
   },
+  {
+    files: ['backend/**/*.js', 'scripts/**/*.{js,mjs}'],
+    languageOptions: {
+      ecmaVersion: 'latest',
+      globals: globals.node,
+      sourceType: 'module',
+    },
+  },
 ]

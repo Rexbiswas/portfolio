@@ -1,0 +1,192 @@
+.win98-calc-shell {
+  display: flex;
+  height: 100%;
+  background: var(--win-bg, #d4d0c8);
+  color: var(--win-text, #000);
+  padding: 6px;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.win98-calc-main {
+  flex: 1.45;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.win98-calc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.win98-calc-mode-btn {
+  padding: 2px 8px;
+  background: var(--win-bg, #d4d0c8);
+  color: var(--win-text, #000);
+  font-size: 11px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.win98-calc-screen {
+  background: #ffffff;
+  color: #000000;
+  padding: 4px 8px;
+  text-align: right;
+}
+
+.win98-calc-expr {
+  font-size: 10px;
+  color: #555555;
+  min-height: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win98-calc-display {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-size: 20px;
+  font-weight: bold;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.win98-calc-mem-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.win98-calc-mem-btn {
+  background: var(--win-bg, #d4d0c8);
+  color: var(--win-text, #000);
+  font-size: 10px;
+  font-weight: bold;
+  padding: 3px 2px;
+  cursor: pointer;
+}
+
+.win98-calc-mem-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.win98-calc-sci-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.win98-calc-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.win98-calc-btn {
+  background: var(--win-bg, #d4d0c8);
+  color: var(--win-text, #000);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+  min-height: 26px;
+}
+
+.win98-calc-btn.num {
+  font-weight: bold;
+}
+
+.win98-calc-btn.fn,
+.win98-calc-btn.op {
+  background: #e3e0d8;
+}
+
+.win98-calc-btn.eq {
+  background: var(--selection-bg, #0a246a);
+  color: var(--selection-text, #ffffff);
+  font-weight: bold;
+}
+
+.win98-calc-side {
+  flex: 0.9;
+  min-width: 145px;
+  background: #f4f3ee;
+  color: #000;
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  gap: 4px;
+}
+
+.win98-calc-side-tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid #808080;
+  padding-bottom: 3px;
+}
+
+.win98-calc-side-tab {
+  background: transparent;
+  border: none;
+  font-size: 11px;
+  padding: 2px 6px;
+  cursor: pointer;
+  color: #333;
+}
+
+.win98-calc-side-tab.active {
+  font-weight: bold;
+  color: #0a246a;
+  border-bottom: 2px solid #0a246a;
+}
+
+.win98-calc-side-body {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.win98-calc-empty {
+  padding: 8px 4px;
+  font-size: 10px;
+  color: #555;
+}
+
+.win98-calc-hist-item {
+  width: 100%;
+  text-align: right;
+  background: #ffffff;
+  border: 1px solid #d4d0c8;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+
+.win98-calc-hist-item:hover {
+  background: #e8f0fe;
+}
+
+.win98-calc-hist-expr {
+  font-size: 10px;
+  color: #666;
+}
+
+.win98-calc-hist-res {
+  font-size: 12px;
+  font-weight: bold;
+  color: #000;
+}
+
+.win98-calc-clear-side {
+  padding: 3px 6px;
+  font-size: 10px;
+  background: var(--win-bg, #d4d0c8);
+  cursor: pointer;
+}

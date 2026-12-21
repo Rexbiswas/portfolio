@@ -1,0 +1,161 @@
+.win98-contact {
+  display: flex;
+  gap: 8px;
+  height: 100%;
+  padding: 6px;
+  background-color: #d4d0c8;
+  font-family: "MS Sans Serif", Tahoma, sans-serif;
+  font-size: 11px;
+  color: #000000;
+}
+
+.win98-contact-sidebar {
+  width: 210px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.win98-contact-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #d4d0c8;
+  padding-bottom: 8px;
+}
+
+.win98-contact-name {
+  font-weight: bold;
+  font-size: 12px;
+  color: #0a246a;
+}
+
+.win98-contact-role {
+  font-size: 10px;
+  color: #555555;
+}
+
+.win98-contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.win98-contact-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.win98-contact-row a {
+  color: #0000ff;
+  word-break: break-all;
+}
+
+.win98-contact-label {
+  font-weight: bold;
+  font-size: 10px;
+  color: #555555;
+}
+
+.win98-contact-val-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.win98-copy-btn {
+  padding: 1px 6px;
+  font-size: 10px;
+  background-color: #d4d0c8;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.win98-contact-form {
+  flex: 1;
+  background-color: #ffffff;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+
+.win98-contact-form-title {
+  font-weight: bold;
+  color: #0a246a;
+  font-size: 12px;
+  border-bottom: 1px solid #d4d0c8;
+  padding-bottom: 4px;
+}
+
+.win98-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.win98-field-grow {
+  flex: 1;
+  min-height: 75px;
+}
+
+.win98-field label {
+  font-weight: bold;
+  font-size: 10px;
+}
+
+.win98-field input,
+.win98-field textarea {
+  padding: 4px 6px;
+  font-family: inherit;
+  font-size: 11px;
+  background-color: #ffffff;
+  color: #000000;
+  user-select: text;
+}
+
+.win98-field textarea {
+  flex: 1;
+  resize: none;
+  min-height: 60px;
+}
+
+.win98-field-error {
+  color: #b00020;
+  font-size: 10px;
+}
+
+.win98-contact-status {
+  padding: 6px 8px;
+  font-size: 10px;
+  border: 1px solid #808080;
+}
+
+.win98-contact-status.info {
+  background-color: #eef6ff;
+  color: #0a246a;
+}
+
+.win98-contact-status.error {
+  background-color: #fff0f0;
+  color: #a80000;
+}
+
+.win98-contact-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.win98-send-btn {
+  padding: 4px 14px;
+  background-color: #d4d0c8;
+  font-weight: bold;
+  cursor: pointer;
+}

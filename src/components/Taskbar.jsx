@@ -1,7 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { useStore } from '../store';
-import { StartLogo, ProjectsFolderIcon, SkillsIcon, BriefcaseIcon, UserFolderIcon, HelpIconSvg, ShutdownIcon, ChevronUpIcon, RetroGlobeIcon, UnpinIcon, FileExplorerIcon, NotepadIcon, FolderIcon } from './Icons';
+import React, { useState, useEffect, useRef } from 'react';
+import { useStore, openRunDialog } from '../store';
+import { portfolioData } from '../data/portfolioData';
+import { appRegistry, getRegistryApp, getStartMenuRegistryApps } from '../registry/appRegistry';
+import { StartLogo, ShutdownIcon, ChevronUpIcon, RetroGlobeIcon, UnpinIcon, FolderIcon } from './Icons';
+import { Win98Icon } from './os/Win98Icon';
+import { ShortcutHint } from './keyboard/ShortcutHint';
 import { LinkedInIcon, GmailIcon, WhatsAppIcon } from './SocialIcons';
+import { useSettingsStore } from '../system/settings/settingsStore';
+import { TaskbarWeather } from './os/TaskbarWeather';
 
 export const Taskbar = () => {
   const {
@@ -15,39 +21,75 @@ export const Taskbar = () => {
     closeStartMenu,
     openShutdownDialog,
     pinnedApps,
-    unpinApp
+    unpinApp,
+    recycleBin,
+    desktopFiles,
+    openNotepad,
+    keyboardMode,
+    isFullscreen,
+    setKeyboardMode,
+    notificationHistory,
+    markNotificationRead,
+    markAllNotificationsRead,
+    clearNotificationHistory,
   } = useStore();
+  const { settings } = useSettingsStore();
+  const tbSettings = settings.taskbar || {};
+  const dtSettings = settings.dateTime || {};
+  const userSettings = settings.user || {};
 
   const [time, setTime] = useState(new Date());
-  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [clockPopupOpen, setClockPopupOpen] = useState(false);
+  const [notifCenterOpen, setNotifCenterOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
   const [battery, setBattery] = useState({ level: 1.0, charging: true, supported: false });
   const [pinnedContextMenu, setPinnedContextMenu] = useState({ visible: false, x: 0, y: 0, appId: null });
+  const [taskbarContextMenu, setTaskbarContextMenu] = useState({ visible: false, x: 0, y: 0 });
   const [hiddenIconsVisible, setHiddenIconsVisible] = useState(false);
+  const [startSearch, setStartSearch] = useState('');
+  const startSearchInputRef = useRef(null);
 
-  const getAppIcon = (id) => {
-    switch (id) {
-      case 'fileExplorer': return <FileExplorerIcon size={16} />;
-      case 'projectShowcase': return <ProjectsFolderIcon size={16} />;
-      case 'skills': return <SkillsIcon size={16} />;
-      case 'experience': return <BriefcaseIcon size={16} />;
-      case 'aboutMe': return <UserFolderIcon size={16} />;
-      case 'help': return <HelpIconSvg size={16} />;
-      case 'resume': return <NotepadIcon size={16} />;
-      default: return <FolderIcon size={16} />;
-    }
+  useEffect(() => {
+    if (!startMenuOpen) setStartSearch('');
+  }, [startMenuOpen]);
+
+  const startSearchResults = startSearch.trim()
+    ? [
+        ...Object.values(appRegistry)
+          .filter((app) =>
+            (app.desktopLabel || app.title).toLowerCase().includes(startSearch.trim().toLowerCase()) ||
+            app.id.toLowerCase().includes(startSearch.trim().toLowerCase())
+          )
+          .map((app) => ({
+            key: `app-${app.id}`,
+            label: app.desktopLabel || app.title,
+            icon: app.icon(16, { isFull: recycleBin.length > 0 }),
+            onSelect: () => handleStartMenuItemClick(app.id),
+          })),
+        ...(desktopFiles || [])
+          .filter((f) => f.name.toLowerCase().includes(startSearch.trim().toLowerCase()))
+          .map((f) => ({
+            key: `file-${f.id}`,
+            label: f.name,
+            icon: <Win98Icon name="file" size={16} />,
+            onSelect: () => {
+              openNotepad({ id: f.id, name: f.name, content: f.content });
+              closeStartMenu();
+            },
+          })),
+      ]
+    : [];
+
+  const getAppIcon = (id, size = 16) => {
+    const regApp = getRegistryApp(id);
+    if (regApp) return regApp.icon(size, { isFull: recycleBin.length > 0 });
+    return <FolderIcon size={size} />;
   };
 
   const getAppTitle = (id) => {
-    switch (id) {
-      case 'fileExplorer': return 'File Explorer';
-      case 'projectShowcase': return 'Projects';
-      case 'skills': return 'Skills';
-      case 'experience': return 'Work Experience';
-      case 'aboutMe': return 'About Me';
-      case 'help': return 'Help';
-      case 'resume': return 'Resume.txt - Notepad';
-      default: return 'App';
-    }
+    if (id === 'notepad' && windows.notepad?.title) return windows.notepad.title;
+    const regApp = getRegistryApp(id);
+    return regApp ? regApp.title : 'App';
   };
 
   const handlePinnedAppContextMenu = (appId, e) => {
@@ -64,11 +106,21 @@ export const Taskbar = () => {
   useEffect(() => {
     const handleCloseMenu = () => {
       setPinnedContextMenu({ visible: false, x: 0, y: 0, appId: null });
+      setTaskbarContextMenu({ visible: false, x: 0, y: 0 });
       setHiddenIconsVisible(false);
     };
+    const handleEsc = (e) => {
+      if (e.key === 'Escape' && startMenuOpen) {
+        closeStartMenu();
+      }
+    };
     window.addEventListener('click', handleCloseMenu);
-    return () => window.removeEventListener('click', handleCloseMenu);
-  }, []);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      window.removeEventListener('click', handleCloseMenu);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [startMenuOpen, closeStartMenu]);
 
   // Clock update
   useEffect(() => {
@@ -166,8 +218,33 @@ export const Taskbar = () => {
     closeStartMenu();
   };
 
+  const handleRunCommand = () => openRunDialog();
+
+  const taskbarHeight = tbSettings.size === 'compact' ? '28px' : tbSettings.size === 'large' ? '44px' : undefined;
+  const taskbarEdgeStyle =
+    tbSettings.position === 'top'
+      ? { top: 0, bottom: 'auto', height: taskbarHeight }
+      : { height: taskbarHeight };
+
   return (
-    <div className="retro-taskbar" style={{ cursor: 'default' }}>
+    <div
+      className="retro-taskbar"
+      style={{
+        cursor: 'default',
+        opacity: tbSettings.autoHide && !startMenuOpen ? 0.15 : 1,
+        transition: 'opacity 0.2s',
+        ...taskbarEdgeStyle,
+      }}
+      onMouseEnter={(e) => { if (tbSettings.autoHide) e.currentTarget.style.opacity = '1'; }}
+      onMouseLeave={(e) => { if (tbSettings.autoHide && !startMenuOpen) e.currentTarget.style.opacity = '0.15'; }}
+      onContextMenu={(e) => {
+        if (e.target.closest('.quick-launch-btn')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setPinnedContextMenu({ visible: false, x: 0, y: 0, appId: null });
+        setTaskbarContextMenu({ visible: true, x: e.clientX, y: Math.max(10, e.clientY - 170) });
+      }}
+    >
       {/* Start Button */}
       <button
         onClick={(e) => {
@@ -184,45 +261,218 @@ export const Taskbar = () => {
 
       {/* Start Menu Popup */}
       {startMenuOpen && (
-        <div className="start-menu win-border-outset" onMouseDown={(e) => e.stopPropagation()}>
+        <div
+          className="start-menu win-border-outset"
+          onMouseDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            if (document.activeElement === startSearchInputRef.current) return;
+            const items = Array.from(e.currentTarget.querySelectorAll('.start-menu-items > .start-menu-item'));
+            if (items.length === 0) return;
+            const idx = items.indexOf(document.activeElement);
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              items[(idx + 1) % items.length]?.focus();
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              items[(idx - 1 + items.length) % items.length]?.focus();
+            } else if (e.key === 'Home') {
+              e.preventDefault();
+              items[0]?.focus();
+            } else if (e.key === 'End') {
+              e.preventDefault();
+              items[items.length - 1]?.focus();
+            } else if (e.key === 'ArrowRight') {
+              const active = document.activeElement;
+              const subItem = active?.querySelector('.start-submenu .start-menu-item');
+              if (subItem) {
+                e.preventDefault();
+                subItem.focus();
+              }
+            } else if (e.key === 'ArrowLeft') {
+              const parentItem = document.activeElement?.closest('.start-submenu')?.closest('.start-menu-item');
+              if (parentItem) {
+                e.preventDefault();
+                parentItem.focus();
+              }
+            } else if (e.key === 'Enter' && idx !== -1) {
+              e.preventDefault();
+              items[idx].click();
+            } else if (e.key.length === 1 && /^[a-z0-9]$/i.test(e.key)) {
+              const ch = e.key.toLowerCase();
+              const match = items.find((el, i) => i > idx && el.textContent?.trim().toLowerCase().startsWith(ch))
+                || items.find((el) => el.textContent?.trim().toLowerCase().startsWith(ch));
+              if (match) match.focus();
+            }
+          }}
+        >
           {/* Profile Header */}
           <div className="start-menu-profile">
             <div className="profile-avatar" style={{ overflow: 'hidden' }}>
               <img
-                src="https://ik.imagekit.io/c4aufc4vx/rishi_biswas_full_stack.jpg"
-                alt="Rishi Biswas"
+                src={portfolioData.profile.avatar}
+                alt={portfolioData.profile.name}
                 style={{ width: '100%', height: '100%', objectFit: 'cover' }}
               />
             </div>
             <div className="profile-info">
-              <div className="profile-name">Rishi Biswas</div>
-              <div className="profile-title">Fullstack Developer</div>
+              <div className="profile-name">{userSettings.displayName || portfolioData.profile.name}</div>
+              <div className="profile-title">{userSettings.role || portfolioData.profile.role}</div>
             </div>
           </div>
+
+          {/* Search Bar directly below Profile */}
+          {tbSettings.showSearch !== false && (
+          <div style={{ padding: '6px 6px 4px', borderBottom: '1px solid #808080' }}>
+            <div
+              className="win-border-inset"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '5px',
+                backgroundColor: '#ffffff',
+                padding: '2px 5px',
+              }}
+            >
+              <Win98Icon name="search" size={13} />
+              <input
+                ref={startSearchInputRef}
+                type="text"
+                value={startSearch}
+                onChange={(e) => setStartSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && startSearchResults.length > 0) {
+                    e.preventDefault();
+                    startSearchResults[0].onSelect();
+                  } else if (e.key === 'Escape' && startSearch !== '') {
+                    e.stopPropagation();
+                    setStartSearch('');
+                  }
+                }}
+                placeholder="Search apps & files..."
+                aria-label="Search applications and files"
+                style={{
+                  width: '100%',
+                  border: 'none',
+                  outline: 'none',
+                  padding: '2px 0',
+                  fontSize: '11px',
+                  backgroundColor: 'transparent',
+                  color: '#000000',
+                  userSelect: 'text',
+                }}
+              />
+            </div>
+            {startSearch.trim() !== '' && (
+              <div
+                className="win-border-inset"
+                style={{
+                  marginTop: '4px',
+                  backgroundColor: '#ffffff',
+                  maxHeight: '140px',
+                  overflowY: 'auto',
+                }}
+              >
+                {startSearchResults.length === 0 ? (
+                  <div style={{ padding: '6px', fontSize: '10px', color: '#666666' }}>No matches found.</div>
+                ) : (
+                  startSearchResults.map((res) => (
+                    <div
+                      key={res.key}
+                      className="start-menu-item"
+                      style={{ padding: '4px 6px' }}
+                      onClick={res.onSelect}
+                    >
+                      <span className="start-menu-item-icon">{res.icon}</span>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{res.label}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+          )}
+
           <div className="start-menu-items">
-            <div className="start-menu-item" onClick={() => handleStartMenuItemClick('projectShowcase')}>
-              <span className="start-menu-item-icon"><ProjectsFolderIcon size={16} /></span>
-              <span>Projects</span>
+            {/* Programs Submenu */}
+            <div className="start-menu-item has-submenu" tabIndex={0}>
+              <span className="start-menu-item-icon"><Win98Icon name="folder" size={16} /></span>
+              <span>Programs</span>
+              <span className="submenu-arrow" style={{ marginLeft: 'auto', fontSize: '9px' }}>▶</span>
+              <div className="win-border-outset start-submenu start-submenu-programs">
+                {getStartMenuRegistryApps().map((app) => (
+                  <div
+                    key={app.id}
+                    className="start-menu-item"
+                    tabIndex={0}
+                    onClick={() => handleStartMenuItemClick(app.id)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleStartMenuItemClick(app.id)}
+                  >
+                    <span className="start-menu-item-icon">{app.icon(16, { isFull: recycleBin.length > 0 })}</span>
+                    <span>{app.desktopLabel || app.title}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="start-menu-divider" />
-            <div className="start-menu-item" onClick={() => handleStartMenuItemClick('skills')}>
-              <span className="start-menu-item-icon"><SkillsIcon size={16} /></span>
-              <span>Skills</span>
+
+            {/* Documents Submenu */}
+            {tbSettings.showDocuments !== false && (
+            <div className="start-menu-item has-submenu" tabIndex={0}>
+              <span className="start-menu-item-icon"><Win98Icon name="my-documents" size={16} /></span>
+              <span>Documents</span>
+              <span className="submenu-arrow" style={{ marginLeft: 'auto', fontSize: '9px' }}>▶</span>
+              <div className="win-border-outset start-submenu">
+                <div className="start-menu-item" onClick={() => handleStartMenuItemClick('resume')}>
+                  <span className="start-menu-item-icon"><Win98Icon name="resume" size={16} /></span>
+                  <span>Resume.exe</span>
+                </div>
+                <div className="start-menu-item" onClick={() => handleStartMenuItemClick('aboutMe')}>
+                  <span className="start-menu-item-icon"><Win98Icon name="file" size={16} /></span>
+                  <span>About_Me.txt</span>
+                </div>
+                {(desktopFiles || []).slice(0, 6).map((file) => (
+                  <div
+                    key={file.id}
+                    className="start-menu-item"
+                    onClick={() => {
+                      openNotepad({ id: file.id, name: file.name, content: file.content });
+                      closeStartMenu();
+                    }}
+                  >
+                    <span className="start-menu-item-icon"><Win98Icon name="file" size={16} /></span>
+                    <span>{file.name}</span>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="start-menu-item" onClick={() => handleStartMenuItemClick('experience')}>
-              <span className="start-menu-item-icon"><BriefcaseIcon size={16} /></span>
-              <span>Work Experience</span>
+            )}
+
+            {/* Settings */}
+            {tbSettings.showSettings !== false && (
+            <div className="start-menu-item" tabIndex={0} onClick={() => handleStartMenuItemClick('controlPanel')}>
+              <span className="start-menu-item-icon"><Win98Icon name="control-panel" size={16} /></span>
+              <span>Settings (Control Panel)</span>
             </div>
-            <div className="start-menu-item" onClick={() => handleStartMenuItemClick('aboutMe')}>
-              <span className="start-menu-item-icon"><UserFolderIcon size={16} /></span>
-              <span>About Me</span>
-            </div>
-            <div className="start-menu-item" onClick={() => handleStartMenuItemClick('help')}>
-              <span className="start-menu-item-icon"><HelpIconSvg size={16} /></span>
+            )}
+
+            {/* Help */}
+            {tbSettings.showHelp !== false && (
+            <div className="start-menu-item" tabIndex={0} onClick={() => handleStartMenuItemClick('help')}>
+              <span className="start-menu-item-icon"><Win98Icon name="help" size={16} /></span>
               <span>Help</span>
+              <ShortcutHint keys="F1" className="ml-auto" />
             </div>
+            )}
+
+            {/* Run */}
+            {tbSettings.showRun !== false && (
+            <div className="start-menu-item" tabIndex={0} onClick={handleRunCommand}>
+              <span className="start-menu-item-icon"><Win98Icon name="terminal" size={16} /></span>
+              <span>Run...</span>
+            </div>
+            )}
+
             <div className="start-menu-divider" />
-            <div className="start-menu-item" onClick={() => openShutdownDialog()}>
+            <div className="start-menu-item" tabIndex={0} onClick={() => openShutdownDialog()}>
               <span className="start-menu-item-icon"><ShutdownIcon size={16} /></span>
               <span>Shut Down...</span>
             </div>
@@ -231,7 +481,7 @@ export const Taskbar = () => {
       )}
 
       {/* Quick Launch (Pinned Apps) */}
-      {pinnedApps && pinnedApps.length > 0 && (
+      {tbSettings.showQuickLaunch !== false && pinnedApps && pinnedApps.length > 0 && (
         <>
           <div className="quick-launch-divider" />
           <div className="quick-launch">
@@ -254,132 +504,151 @@ export const Taskbar = () => {
 
       {/* Windows Tabs */}
       <div className="taskbar-windows">
-        {windows.fileExplorer.isOpen && (
-          <button
-            onClick={() => handleTabClick('fileExplorer')}
-            className={`taskbar-tab ${focusedWindow === 'fileExplorer' && !windows.fileExplorer.isMinimized ? 'active' : 'inactive'}`}
-          >
-            <span className="taskbar-tab-icon">
-              <FileExplorerIcon size={14} />
-            </span>
-            <span>File Explorer</span>
-          </button>
-        )}
-
-        {windows.projectShowcase.isOpen && (
-          <button
-            onClick={() => handleTabClick('projectShowcase')}
-            className={`taskbar-tab ${focusedWindow === 'projectShowcase' && !windows.projectShowcase.isMinimized ? 'active' : 'inactive'}`}
-          >
-            <span className="taskbar-tab-icon">
-              <ProjectsFolderIcon size={14} />
-            </span>
-            <span>Project_Showcase</span>
-          </button>
-        )}
-
-        {windows.aboutMe.isOpen && (
-          <button
-            onClick={() => handleTabClick('aboutMe')}
-            className={`taskbar-tab ${focusedWindow === 'aboutMe' && !windows.aboutMe.isMinimized ? 'active' : 'inactive'}`}
-          >
-            <span className="taskbar-tab-icon">
-              <UserFolderIcon size={14} />
-            </span>
-            <span>{windows.aboutMe.title.replace(' - Notepad', '')}</span>
-          </button>
-        )}
-
-        {windows.displayProperties.isOpen && (
-          <button
-            onClick={() => handleTabClick('displayProperties')}
-            className={`taskbar-tab ${focusedWindow === 'displayProperties' && !windows.displayProperties.isMinimized ? 'active' : 'inactive'}`}
-          >
-            <span className="taskbar-tab-icon">
-              <SettingsIcon size={14} />
-            </span>
-            <span>Display Properties</span>
-          </button>
-        )}
-
-        {windows.skills.isOpen && (
-          <button
-            onClick={() => handleTabClick('skills')}
-            className={`taskbar-tab ${focusedWindow === 'skills' && !windows.skills.isMinimized ? 'active' : 'inactive'}`}
-          >
-            <span className="taskbar-tab-icon">
-              <SkillsIcon size={14} />
-            </span>
-            <span>Skills Properties</span>
-          </button>
-        )}
-
-        {windows.experience.isOpen && (
-          <button
-            onClick={() => handleTabClick('experience')}
-            className={`taskbar-tab ${focusedWindow === 'experience' && !windows.experience.isMinimized ? 'active' : 'inactive'}`}
-          >
-            <span className="taskbar-tab-icon">
-              <BriefcaseIcon size={14} />
-            </span>
-            <span>Work Experience</span>
-          </button>
-        )}
-
-        {windows.help.isOpen && (
-          <button
-            onClick={() => handleTabClick('help')}
-            className={`taskbar-tab ${focusedWindow === 'help' && !windows.help.isMinimized ? 'active' : 'inactive'}`}
-          >
-            <span className="taskbar-tab-icon">
-              <HelpIconSvg size={14} />
-            </span>
-            <span>Windows Help</span>
-          </button>
-        )}
+        {Object.keys(windows).map((winId) => {
+          const win = windows[winId];
+          if (!win?.isOpen) return null;
+          const regApp = appRegistry[winId];
+          const label = winId === 'notepad' ? (win.title || 'Notepad') : (regApp?.desktopLabel || regApp?.title || win.title);
+          return (
+            <button
+              key={winId}
+              onClick={() => handleTabClick(winId)}
+              className={`taskbar-tab ${focusedWindow === winId && !win.isMinimized ? 'active' : 'inactive'}`}
+            >
+              <span className="taskbar-tab-icon">
+                {getAppIcon(winId, 14)}
+              </span>
+              {tbSettings.showLabels !== false && <span>{label}</span>}
+            </button>
+          );
+        })}
       </div>
+
+      {/* Live Weather Widget */}
+      <TaskbarWeather />
 
       {/* System Tray */}
       <div className="system-tray win-border-inset" style={{ position: 'relative' }}>
+        {/* Notification Center Bell */}
+        <div
+          className="tray-icon"
+          onClick={(e) => {
+            e.stopPropagation();
+            setNotifCenterOpen((p) => !p);
+            setClockPopupOpen(false);
+          }}
+          title="Notification Center"
+          style={{ position: 'relative', cursor: 'pointer', padding: '0 3px', fontSize: '11px' }}
+        >
+          <span>🔔</span>
+          {notificationHistory.filter((n) => !n.read).length > 0 && (
+            <span
+              style={{
+                position: 'absolute',
+                top: -3,
+                right: -3,
+                minWidth: 12,
+                height: 12,
+                borderRadius: '999px',
+                background: '#d93025',
+                color: '#fff',
+                fontSize: 8,
+                fontWeight: 'bold',
+                lineHeight: '12px',
+                textAlign: 'center',
+                padding: '0 2px',
+              }}
+            >
+              {notificationHistory.filter((n) => !n.read).length}
+            </span>
+          )}
+        </div>
+
+        {notifCenterOpen && (
+          <div
+            className="win-border-outset taskbar-weather-popup"
+            style={{ width: 280, maxHeight: 300, overflowY: 'auto' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+              <strong style={{ fontSize: 11 }}>Notifications ({notificationHistory.length})</strong>
+              <div style={{ display: 'flex', gap: 4 }}>
+                <button
+                  type="button"
+                  className="win-border-outset"
+                  style={{ padding: '1px 5px', fontSize: 10, cursor: 'pointer' }}
+                  onClick={markAllNotificationsRead}
+                >
+                  Mark Read
+                </button>
+                <button
+                  type="button"
+                  className="win-border-outset"
+                  style={{ padding: '1px 5px', fontSize: 10, cursor: 'pointer' }}
+                  onClick={clearNotificationHistory}
+                >
+                  Clear
+                </button>
+              </div>
+            </div>
+            {notificationHistory.length === 0 ? (
+              <div style={{ fontSize: 11, color: '#444', padding: '8px 0' }}>No notifications yet.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                {[...notificationHistory].reverse().map((n) => (
+                  <div
+                    key={n.id}
+                    className="win-border-inset"
+                    onClick={() => markNotificationRead(n.id)}
+                    style={{
+                      padding: '5px 6px',
+                      background: n.read ? '#ece9d8' : '#ffffff',
+                      cursor: 'pointer',
+                      fontSize: 10,
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: n.read ? 'normal' : 'bold' }}>
+                      <span>{n.title}</span>
+                      <span style={{ color: '#555' }}>
+                        {n.timestamp ? new Date(n.timestamp).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : ''}
+                      </span>
+                    </div>
+                    <div style={{ marginTop: 2 }}>{n.message}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
         {/* Chevron Show Hidden Icons */}
         <div 
-          className="tray-icon" 
-          title="Show hidden icons" 
-          style={{ opacity: 0.8, cursor: 'pointer', backgroundColor: hiddenIconsVisible ? '#a0a0a0' : 'transparent' }}
+          className={`tray-icon tray-chevron-btn ${hiddenIconsVisible ? 'active' : ''}`}
+          title={hiddenIconsVisible ? "Hide icons" : "Show hidden icons"}
           onClick={(e) => {
             e.stopPropagation();
             setHiddenIconsVisible(!hiddenIconsVisible);
           }}
         >
-          <ChevronUpIcon size={12} />
+          <span className={`tray-chevron-arrow ${hiddenIconsVisible ? 'open' : ''}`}>
+            <ChevronUpIcon size={12} />
+          </span>
         </div>
 
         {/* Hidden Icons Flyout */}
         {hiddenIconsVisible && (
           <div 
-            className="win-border-outset"
-            style={{
-              position: 'absolute',
-              bottom: '30px',
-              left: 0,
-              backgroundColor: '#c0c0c0',
-              padding: '2px',
-              display: 'flex',
-              flexDirection: 'column',
-              zIndex: 10000,
-              boxShadow: '2px 2px 5px rgba(0,0,0,0.3)'
-            }}
+            className="win-border-outset tray-flyout-menu"
             onClick={(e) => e.stopPropagation()}
           >
-            <a href="https://linkedin.com/in/Rishi Biswas" target="_blank" rel="noreferrer" className="start-menu-item" style={{ textDecoration: 'none', color: '#000' }}>
+            <a href="https://www.linkedin.com/in/rishi-biswas-0474a6258/" target="_blank" rel="noreferrer" className="start-menu-item" style={{ textDecoration: 'none' }}>
               <span className="start-menu-item-icon"><LinkedInIcon size={16} /></span>
               <span>LinkedIn</span>
             </a>
-            <a href="mailto:rexbiswas1@gmail.com" className="start-menu-item" style={{ textDecoration: 'none', color: '#000' }}>
+            <a href="mailto:rexbiswas1@gmail.com" className="start-menu-item" style={{ textDecoration: 'none' }}>
               <span className="start-menu-item-icon"><GmailIcon size={16} /></span>
               <span>Email</span>
             </a>
-            <a href="https://wa.me/919625065557" target="_blank" rel="noreferrer" className="start-menu-item" style={{ textDecoration: 'none', color: '#000' }}>
+            <a href="https://wa.me/919625065557" target="_blank" rel="noreferrer" className="start-menu-item" style={{ textDecoration: 'none' }}>
               <span className="start-menu-item-icon"><WhatsAppIcon size={16} /></span>
               <span>WhatsApp</span>
             </a>
@@ -389,6 +658,26 @@ export const Taskbar = () => {
         {/* Internet Connection Globe Icon (Dynamic) */}
         <div className="tray-icon" title={isOnline ? 'Internet: Connected' : 'Internet: Disconnected / Offline'}>
           <RetroGlobeIcon size={16} online={isOnline} />
+        </div>
+
+        {/* OS Keyboard Mode & Fullscreen Indicator */}
+        <div
+          className="tray-icon"
+          title={`OS Keyboard: ${keyboardMode}${isFullscreen ? ' (Fullscreen)' : ''} — Click for Keyboard Shortcuts.exe`}
+          onClick={() => openWindow('keyboardShortcuts')}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setKeyboardMode(keyboardMode === 'suspended' ? 'active' : 'suspended');
+          }}
+          style={{
+            fontSize: '10px',
+            fontWeight: 'bold',
+            padding: '0 3px',
+            color: keyboardMode === 'active' ? '#000080' : '#666',
+            cursor: 'pointer',
+          }}
+        >
+          {keyboardMode === 'suspended' ? 'KB:OFF' : 'KB'}
         </div>
 
         {/* Battery Icon (Dynamic) */}
@@ -401,19 +690,106 @@ export const Taskbar = () => {
           {renderBatteryIcon()}
         </div>
 
-        {/* Clock (Dynamic) */}
+        {/* Clock & Date (Dynamic) */}
         <div
           className="tray-clock"
-          title={time.toLocaleDateString(undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+          onClick={(e) => {
+            e.stopPropagation();
+            setClockPopupOpen((p) => !p);
+          }}
+          title={time.toLocaleDateString(dtSettings.locale || undefined, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
         >
           <span className="tray-time">
-            {time.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: true })}
+            {time.toLocaleTimeString(dtSettings.locale || 'en-US', {
+              hour: 'numeric',
+              minute: '2-digit',
+              second: dtSettings.showSeconds ? '2-digit' : undefined,
+              hour12: !dtSettings.format24h,
+            })}
           </span>
           <span className="tray-date">
-            {time.toLocaleDateString([], { day: '2-digit', month: '2-digit', year: 'numeric' })}
+            {time.toLocaleDateString(dtSettings.locale || 'en-US', { month: '2-digit', day: '2-digit', year: 'numeric' })}
           </span>
         </div>
+
+        {clockPopupOpen && (
+          <div
+            className="win-border-outset taskbar-weather-popup"
+            style={{ width: 210 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ fontSize: 16, fontWeight: 'bold', marginBottom: 2 }}>
+              {time.toLocaleTimeString(dtSettings.locale || 'en-US', {
+                hour: 'numeric',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: !dtSettings.format24h,
+              })}
+            </div>
+            <div style={{ fontSize: 11, marginBottom: 8, color: '#333' }}>
+              {time.toLocaleDateString(dtSettings.locale || 'en-US', {
+                weekday: 'long',
+                month: 'long',
+                day: 'numeric',
+                year: 'numeric',
+              })}
+            </div>
+            <button
+              type="button"
+              className="win-border-outset"
+              style={{ padding: '2px 8px', fontSize: 10, cursor: 'pointer' }}
+              onClick={() => {
+                setClockPopupOpen(false);
+                openWindow('controlPanel');
+              }}
+            >
+              Adjust Date/Time...
+            </button>
+          </div>
+        )}
       </div>
+
+      {/* Taskbar Context Menu */}
+      {taskbarContextMenu.visible && (
+        <div
+          className="win-border-outset desktop-context-menu"
+          style={{
+            position: 'fixed',
+            top: taskbarContextMenu.y,
+            left: taskbarContextMenu.x,
+            zIndex: 10000,
+            backgroundColor: '#d4d0c8',
+            padding: '2px',
+            minWidth: '170px',
+            boxShadow: '2px 2px 5px rgba(0,0,0,0.3)',
+          }}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="context-menu-item" onClick={() => { useStore.getState().cascadeWindows(); setTaskbarContextMenu({ visible: false, x: 0, y: 0 }); }}>
+            <span>Cascade Windows</span>
+          </div>
+          <div className="context-menu-item" onClick={() => { useStore.getState().tileWindows('horizontal'); setTaskbarContextMenu({ visible: false, x: 0, y: 0 }); }}>
+            <span>Tile Windows Horizontally</span>
+          </div>
+          <div className="context-menu-item" onClick={() => { useStore.getState().tileWindows('vertical'); setTaskbarContextMenu({ visible: false, x: 0, y: 0 }); }}>
+            <span>Tile Windows Vertically</span>
+          </div>
+          <div className="context-menu-divider" />
+          <div className="context-menu-item" onClick={() => { useStore.getState().minimizeAllWindows(); setTaskbarContextMenu({ visible: false, x: 0, y: 0 }); }}>
+            <span>Minimize All Windows</span>
+          </div>
+          <div className="context-menu-item" onClick={() => { useStore.getState().restoreAllWindows(); setTaskbarContextMenu({ visible: false, x: 0, y: 0 }); }}>
+            <span>Restore All Windows</span>
+          </div>
+          <div className="context-menu-divider" />
+          <div className="context-menu-item" onClick={() => { openWindow('taskManager'); setTaskbarContextMenu({ visible: false, x: 0, y: 0 }); }}>
+            <span>Task Manager...</span>
+          </div>
+          <div className="context-menu-item" onClick={() => { useSettingsStore.getState().setActiveApplet('taskbar'); openWindow('controlPanel'); setTaskbarContextMenu({ visible: false, x: 0, y: 0 }); }}>
+            <span>Taskbar Properties...</span>
+          </div>
+        </div>
+      )}
 
       {/* Pinned App Context Menu */}
       {pinnedContextMenu.visible && (

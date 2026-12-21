@@ -1,0 +1,161 @@
+.win98-ks {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px;
+  gap: 6px;
+  background: #d4d0c8;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.win98-ks-toolbar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.win98-ks-search {
+  flex: 1;
+  padding: 3px 6px;
+  background: #fff;
+  font-size: 11px;
+}
+
+.win98-ks-select {
+  padding: 2px 4px;
+  background: #fff;
+  font-size: 11px;
+}
+
+.win98-ks-btn {
+  padding: 3px 8px;
+  background: #d4d0c8;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.win98-ks-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 8px;
+  background: #ece9d8;
+}
+
+.win98-ks-list {
+  flex: 1;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.win98-ks-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+
+.win98-ks-row.selected {
+  background: #000080;
+  color: #fff;
+}
+
+.win98-ks-row.selected .win98-ks-desc,
+.win98-ks-row.selected .win98-ks-alt {
+  color: #e0e0e0;
+}
+
+.win98-ks-col-name {
+  flex: 1.5;
+  min-width: 0;
+}
+
+.win98-ks-desc {
+  font-size: 10px;
+  color: #555;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win98-ks-col-keys {
+  flex: 1.2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+}
+
+.win98-ks-alt {
+  font-size: 10px;
+  color: #444;
+}
+
+.win98-ks-col-status {
+  width: 78px;
+  text-align: right;
+}
+
+.win98-ks-badge {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 10px;
+  border: 1px solid #808080;
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.win98-ks-badge.contextual,
+.win98-ks-badge.alt-only {
+  background: #fef7e0;
+  color: #8a5300;
+}
+
+.win98-ks-badge.browser-restricted {
+  background: #fce8e6;
+  color: #a50e0e;
+}
+
+.win98-ks-details {
+  padding: 6px 8px;
+  background: #f4f3ee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+}
+
+.win98-shortcut-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.win98-keycap {
+  display: inline-block;
+  padding: 0 4px;
+  font-family: 'Tahoma', sans-serif;
+  font-size: 10px;
+  line-height: 15px;
+  background: #f0f0f0;
+  color: #111;
+  border: 1px solid #777;
+  box-shadow: inset -1px -1px 0 #bbb, inset 1px 1px 0 #fff;
+  border-radius: 2px;
+}
+
+.win98-keycap-plus {
+  font-size: 9px;
+  color: inherit;
+}
+
+@media (max-width: 1023px) {
+  .win98-shortcut-hint {
+    display: none;
+  }
+}

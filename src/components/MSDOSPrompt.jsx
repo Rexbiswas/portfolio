@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useStore } from '../store';
+import { portfolioData } from '../data/portfolioData';
 
 export const MSDOSPrompt = () => {
   const { setSystemMode } = useStore();
@@ -94,27 +95,23 @@ export const MSDOSPrompt = () => {
         ];
         break;
 
-      case 'type':
+      case 'type': {
         const targetFile = args[1] || '';
         if (targetFile === 'about_me.txt') {
           output = [
             'File contents of ABOUT_ME.TXT:',
             '------------------------------',
-            'Name: Rishi Biswas',
-            'Title: Fullstack Developer',
-            'Bio: A passionate fullstack developer from India who loves building',
-            '     creative and premium retro-themed web applications.',
-            'Contact: rishi.biswas@example.com',
-            'GitHub: github.com/Rexbiswas'
+            `Name: ${portfolioData.profile.name}`,
+            `Title: ${portfolioData.profile.role}`,
+            `Location: ${portfolioData.profile.location}`,
+            `Email: ${portfolioData.profile.email}`,
+            `GitHub: ${portfolioData.profile.githubUrl}`
           ];
         } else if (targetFile === 'skills.txt' || targetFile === 'skills_l.txt') {
           output = [
             'File contents of SKILLS.TXT:',
             '----------------------------',
-            '- Frontend: HTML, CSS, JavaScript, React, Next.js, GSAP',
-            '- Backend: Node.js, Express, SQL, Python, REST APIs',
-            '- Developer Tools: Git, GitHub, VS Code, Vite, Chrome DevTools',
-            '- Experience: Modern web applications, responsive UI, rich design'
+            ...portfolioData.technicalSkills.map(g => `- ${g.category}: ${g.items.join(', ')}`)
           ];
         } else if (targetFile === '') {
           output = ['Required parameter missing. Usage: TYPE [filename]'];
@@ -122,6 +119,7 @@ export const MSDOSPrompt = () => {
           output = [`File not found: ${args[1]}`];
         }
         break;
+      }
 
       default:
         output = [`Bad command or file name: '${cmd}'`];

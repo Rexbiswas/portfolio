@@ -1,310 +1,147 @@
-import React, { useState } from 'react';
-import { useStore } from '../store';
-import { DownloadIcon } from './Icons';
-
-const EXPERIENCES = [
-  {
-    id: 'freelance-insd',
-    role: 'Freelance Web Developer & Designer',
-    company: 'Self-Employed | INSD',
-    period: 'Feb 2026 – Present',
-    location: 'Karol Bagh, Delhi, India',
-    tech: 'JavaScript, GSAP, Lenis Scroll, Three.js, React, Vercel',
-    livePreview: 'https://insd-project.vercel.app/',
-    onsiteLive: 'https://insd.edu.in/',
-    points: [
-      'Engineered and deployed high-performance web applications using modern JavaScript libraries including GSAP, Lenis Scroll, and Three.js to create immersive, interactive user experiences.',
-      'Architected robust front-end interfaces, managing hosting and seamless continuous integration via Vercel.',
-      'Collaborated closely with corporate stakeholders to draft Memorandums of Understanding (MoUs), gather technical requirements, and translate brand identities into polished digital solutions.',
-      'Optimised website performance and asset loading, achieving faster render times and superior cross-device responsiveness.'
-    ]
-  },
-  {
-    id: 'sneakerhead-proj',
-    role: 'Web Developer — Sneakerhead',
-    company: 'Personal Project',
-    period: '2024 – 2025',
-    location: 'Remote',
-    tech: 'React, REST APIs, Framer Motion, Lenis, GSAP, WebGL, Three.js',
-    github: 'https://github.com/Rexbiswas/sneakerhead',
-    livePreview: 'https://sneakerhead-khaki.vercel.app/',
-    points: [
-      'Built a modern e-commerce platform using React, APIs, Framer Motion, Lenis, and GSAP for smooth animations and fluid scrolling.',
-      'Applied basic WebGL and Three.js concepts to create interactive 3D elements, enhancing visual engagement and overall user experience.',
-      'Implemented responsive catalog browsing, product details, and dynamic cart interaction flows.'
-    ]
-  },
-  {
-    id: 'coralcookies-proj',
-    role: 'Web Developer — Coralcookies',
-    company: 'Personal Project',
-    period: '2024 – 2025',
-    location: 'Remote',
-    tech: 'React, Matter.js, GSAP, Lenis.js, Tailwind CSS',
-    github: 'https://github.com/Rexbiswas/coralcookies',
-    livePreview: 'https://coralcookies.vercel.app/',
-    points: [
-      'Engineered a high-performance React webapp integrating Matter.js for 2D rigid-body physics simulation.',
-      'Utilized GSAP for complex visual timelines and Lenis for smooth-scroll synchronization to deliver a seamless, interactive user experience.',
-      'Architected custom UI components and interactive canvas animations.'
-    ]
-  },
-  {
-    id: 'education-ignou',
-    role: 'Economics Honours (Graduate)',
-    company: 'Indira Gandhi National Open University (IGNOU)',
-    period: '2023 – 2025',
-    location: 'Delhi, India',
-    tech: 'Economics, Data Analysis, Analytical Thinking, Quantitative Research',
-    points: [
-      'Graduate in Economics (Hons) with a strong foundation in economic principles, data analysis, and research, capable of applying analytical thinking to real-world financial and market challenges.',
-      'CBSE Higher Secondary (12th) | 2021-2022: Completed Higher Secondary (12th) under CBSE board with a strong academic foundation.',
-      'CBSE Secondary (10th) | 2018-2021: Completed Secondary (10th) under CBSE board, building a solid foundation in core subjects.'
-    ]
-  }
-];
+import React, { useState, useMemo } from 'react';
+import { useStore, notify } from '../store';
+import { portfolioData } from '../data/portfolioData';
 
 export const Experience = () => {
-  const { closeWindow } = useStore();
-  const [selectedExpId, setSelectedExpId] = useState(EXPERIENCES[0].id);
+  const { openWindow } = useStore();
+  const [search, setSearch] = useState('');
 
-  const selectedExp = EXPERIENCES.find(exp => exp.id === selectedExpId) || EXPERIENCES[0];
+  const items = useMemo(() => {
+    const all = [
+      ...portfolioData.experience.map((e) => ({ ...e, kind: 'experience' })),
+      ...portfolioData.education.map((ed) => ({
+        id: ed.id,
+        role: ed.degree,
+        company: ed.institution,
+        period: ed.period,
+        location: 'India',
+        tech: [],
+        points: [],
+        kind: 'education',
+      })),
+      ...portfolioData.certifications.map((cert) => ({
+        id: cert.id,
+        role: cert.title,
+        company: cert.issuer,
+        period: cert.date,
+        location: 'Online',
+        tech: cert.skills,
+        points: [`Verified Skills: ${cert.skills.join(', ')}`],
+        kind: 'certification',
+      })),
+    ];
+    const q = search.trim().toLowerCase();
+    if (!q) return all;
+    return all.filter(
+      (i) =>
+        i.role.toLowerCase().includes(q) ||
+        i.company.toLowerCase().includes(q) ||
+        (i.points || []).some((p) => p.toLowerCase().includes(q))
+    );
+  }, [search]);
 
-  const handleDownloadResume = () => {
-    fetch('/resume.pdf')
-      .then((res) => {
-        if (res.ok) {
-          const a = document.createElement('a');
-          a.href = '/resume.pdf';
-          a.download = 'Rishi_Biswas_Resume.pdf';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        } else {
-          generateFallbackResumeDownload();
-        }
-      })
-      .catch(() => {
-        generateFallbackResumeDownload();
-      });
-  };
+  const [selectedId, setSelectedId] = useState(items[0]?.id || 'freelance-insd');
+  const selected = items.find((item) => item.id === selectedId) || items[0];
 
-  const generateFallbackResumeDownload = () => {
-    const content = `====================================================================
-                         RISHI BISWAS
-                    Frontend & Web Developer
-====================================================================
-Phone: +91 - 9625065557
-Email: rexbiswas1@gmail.com
-Location: Karol Bagh, Delhi, India
-LinkedIn: linkedin.com/in/RishiBiswas
-Portfolio: portfolio/Rishi Biswas
-
---------------------------------------------------------------------
-ABOUT ME
---------------------------------------------------------------------
-I am a frontend developer experienced in building responsive, visually 
-engaging, and efficient web interfaces using HTML, CSS, JavaScript, and 
-modern frameworks, focused on delivering smooth user experiences and clean, 
-optimized designs.
-
---------------------------------------------------------------------
-PROFESSIONAL EXPERIENCE
---------------------------------------------------------------------
-Freelance Web Developer & Designer | Self-Employed | INSD
-Feb 2026 – Present
-Key Project: Responsive Web Architecture & Branding
-Live Preview: https://insd-project.vercel.app/
-Onsite Live: https://insd.edu.in/
-
-• Engineered and deployed high-performance web applications using modern 
-  JavaScript libraries including GSAP, Lenis Scroll, and Three.js to create 
-  immersive, interactive user experiences.
-• Architected robust front-end interfaces, managing hosting and seamless 
-  continuous integration via Vercel.
-• Collaborated closely with corporate stakeholders to draft Memorandums of 
-  Understanding (MoUs), gather technical requirements, and translate brand 
-  identities into polished digital solutions.
-• Optimised website performance and asset loading, achieving faster render 
-  times and superior cross-device responsiveness.
-
---------------------------------------------------------------------
-PROJECTS
---------------------------------------------------------------------
-1. Sneaker Website
-   Github: https://github.com/Rexbiswas/sneakerhead
-   Live Preview: https://sneakerhead-khaki.vercel.app/
-   • Built a modern e-commerce platform using React, APIs, Framer Motion, 
-     Lenis, and GSAP for smooth animations and fluid scrolling.
-   • Applied basic WebGL and Three.js concepts to create interactive 3D 
-     elements, enhancing visual engagement and overall user experience.
-
-2. Cookies Website
-   Github: https://github.com/Rexbiswas/coralcookies
-   Live Preview: https://coralcookies.vercel.app/
-   • Engineered a high-performance React webapp integrating Matter.js 
-     for 2D rigid-body physics, utilizing GSAP for complex visual timelines 
-     and Lenis for smooth-scroll synchronization.
-
---------------------------------------------------------------------
-TECHNICAL SKILLS
---------------------------------------------------------------------
-• Programming Languages: JavaScript, Python, R Programming, Core C++
-• Frontend Styling & UI: CSS, Responsive Design, Tailwind CSS, Bootstrap
-• JS Libraries & Frameworks: React.js, GSAP, Lenis.js, Locomotive.js
-• Backend & Server Technologies: Node.js, PHP
-• Development Tools / IDEs: VS Code, Sublime Text, Atom, PyCharm, Cursor AI
-• Database Technologies: MySQL, MongoDB
-
---------------------------------------------------------------------
-EDUCATION
---------------------------------------------------------------------
-• Indira Gandhi National Open University (IGNOU) | 2023-2025
-  Economics Honours (Graduate)
-  Graduate in Economics (Hons) with a strong foundation in economic 
-  principles, data analysis, and research.
-
-• CBSE | 2021-2022
-  Higher Secondary (12th)
-
-• CBSE | 2018-2021
-  Secondary (10th)
-
---------------------------------------------------------------------
-PERSONAL INFORMATION
---------------------------------------------------------------------
-Date of Birth: 22-11-2003
-Nationality: Indian
-Marital Status: Bachelor
-Hobbies: Cricket and Listening to music
-====================================================================`;
-    const blob = new Blob([content], { type: 'text/plain' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'Rishi_Biswas_Resume.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+  const handleExport = () => {
+    if (!selected) return;
+    const text = `${selected.role} — ${selected.company} (${selected.period})\n${(selected.points || []).join('\n')}`;
+    navigator.clipboard?.writeText(text).catch(() => {});
+    notify({ type: 'success', title: 'Experience.exe', message: 'Copied experience details.' });
   };
 
   return (
-    <div style={{ padding: '12px', display: 'flex', flexDirection: 'column', height: '100%', fontFamily: '"MS Sans Serif", Tahoma, sans-serif', color: '#000' }}>
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-        <div style={{ fontSize: '11px', fontWeight: 'bold' }}>Career Timeline & History:</div>
-
+    <div style={{ padding: '10px', display: 'flex', flexDirection: 'column', height: '100%', fontFamily: '"MS Sans Serif", Tahoma, sans-serif', color: 'var(--win-text, #000)', gap: '8px' }}>
+      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search role, organization, or responsibilities..."
+          className="win-border-inset"
+          style={{ flex: 1, padding: '3px 6px', background: '#fff', color: '#000', fontSize: '11px' }}
+        />
+        <button type="button" className="win-border-outset" style={{ padding: '3px 8px', fontSize: '11px', cursor: 'pointer' }} onClick={handleExport}>
+          Export
+        </button>
+        <button type="button" className="win-border-outset" style={{ padding: '3px 8px', fontSize: '11px', cursor: 'pointer' }} onClick={() => window.print()}>
+          Print
+        </button>
       </div>
 
       {/* Main Split Content */}
       <div style={{ display: 'flex', flexGrow: 1, gap: '10px', minHeight: 0, overflow: 'hidden' }}>
-        {/* Left Roles List (Win98 Inset Pane) */}
-        <div className="win-border-inset" style={{ width: '180px', backgroundColor: '#fff', overflowY: 'auto', padding: '4px', flexShrink: 0 }}>
-          {EXPERIENCES.map((exp) => {
-            const isSelected = exp.id === selectedExpId;
+        {/* Left List */}
+        <div className="win-border-inset" style={{ width: '190px', backgroundColor: '#fff', overflowY: 'auto', padding: '4px', flexShrink: 0 }}>
+          {items.map((item) => {
+            const isSelected = item.id === selected?.id;
             return (
               <div
-                key={exp.id}
-                onClick={() => setSelectedExpId(exp.id)}
+                key={item.id}
+                onClick={() => setSelectedId(item.id)}
                 style={{
                   padding: '6px 8px',
                   cursor: 'pointer',
                   backgroundColor: isSelected ? '#000080' : 'transparent',
                   color: isSelected ? '#ffffff' : '#000000',
-                  fontSize: '11px',
                   borderRadius: '2px',
                   marginBottom: '3px',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: '2px',
-                  border: isSelected ? '1px dotted #fff' : '1px solid transparent'
+                  fontSize: '11px',
                 }}
               >
-                <strong style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{exp.role}</strong>
-                <span style={{ fontSize: '9px', opacity: isSelected ? 0.9 : 0.6 }}>{exp.company}</span>
+                <strong style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.role}</strong>
+                <span style={{ fontSize: '9px', opacity: isSelected ? 0.9 : 0.6 }}>{item.company}</span>
               </div>
             );
           })}
         </div>
 
-        {/* Right Details Panel (Win98 Inset Pane) */}
-        <div className="win-border-inset" style={{ flexGrow: 1, backgroundColor: '#ffffff', overflowY: 'auto', padding: '12px', display: 'flex', flexDirection: 'column' }}>
-          {/* Header section */}
-          <div style={{ borderBottom: '1px solid #808080', paddingBottom: '8px', marginBottom: '10px' }}>
-            <h2 style={{ fontSize: '15px', color: '#0a246a', margin: '0 0 4px 0', fontWeight: 'bold' }}>{selectedExp.role}</h2>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 'bold', color: '#333' }}>
-              <span>🏛️ {selectedExp.company}</span>
-              <span>📅 {selectedExp.period}</span>
-            </div>
-            <div style={{ fontSize: '10px', color: '#666', marginTop: '4px', display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-              <span>📍 Location: {selectedExp.location}</span>
-              {selectedExp.livePreview && (
-                <span>
-                  🌐 Live: <a href={selectedExp.livePreview} target="_blank" rel="noopener noreferrer" style={{ color: '#0000ff' }}>{selectedExp.livePreview}</a>
-                </span>
-              )}
-              {selectedExp.onsiteLive && (
-                <span>
-                  🏢 Onsite: <a href={selectedExp.onsiteLive} target="_blank" rel="noopener noreferrer" style={{ color: '#0000ff' }}>{selectedExp.onsiteLive}</a>
-                </span>
-              )}
-              {selectedExp.github && (
-                <span>
-                  💻 GitHub: <a href={selectedExp.github} target="_blank" rel="noopener noreferrer" style={{ color: '#0000ff' }}>{selectedExp.github}</a>
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Details Content */}
-          <div style={{ flexGrow: 1 }}>
-            {/* Tech Stack Badge Row */}
-            <div style={{ marginBottom: '12px' }}>
-              <div style={{ fontSize: '9px', fontWeight: 'bold', textTransform: 'uppercase', color: '#808080', marginBottom: '4px' }}>Technologies / Skills:</div>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px' }}>
-                {selectedExp.tech.split(', ').map((t, idx) => (
-                  <span 
-                    key={idx} 
-                    className="win-border-outset"
-                    style={{ 
-                      fontSize: '9px', 
-                      padding: '1px 5px', 
-                      backgroundColor: '#e4e2de', 
-                      color: '#000',
-                      cursor: 'default'
-                    }}
-                  >
-                    {t}
-                  </span>
-                ))}
+        {/* Right Details Panel */}
+        <div className="win-border-inset" style={{ flexGrow: 1, backgroundColor: '#ffffff', color: '#000', overflowY: 'auto', padding: '12px' }}>
+          {selected ? (
+            <>
+              <div style={{ borderBottom: '1px solid #808080', paddingBottom: '8px', marginBottom: '10px' }}>
+                <h2 style={{ fontSize: '15px', color: '#0a246a', margin: '0 0 4px 0', fontWeight: 'bold' }}>{selected.role}</h2>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', fontWeight: 'bold', color: '#333', gap: '8px', flexWrap: 'wrap' }}>
+                  <span>{selected.company}</span>
+                  <span>{selected.period}</span>
+                </div>
+                <div style={{ fontSize: '10px', color: '#666', marginTop: '4px' }}>
+                  Location: {selected.location}
+                </div>
               </div>
-            </div>
 
-            {/* Bullet points */}
-            <div style={{ fontSize: '11px', lineHeight: '1.5' }}>
-              <div style={{ fontWeight: 'bold', marginBottom: '6px', color: '#000080' }}>Key Highlights & Achievements:</div>
-              <ul style={{ paddingLeft: '16px', margin: 0, display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {selectedExp.points.map((pt, idx) => (
-                  <li key={idx} style={{ listStyleType: 'square' }}>{pt}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
+              {selected.tech && selected.tech.length > 0 && (
+                <div style={{ fontSize: '11px', marginBottom: '8px' }}>
+                  <strong>Technologies:</strong> {selected.tech.join(', ')}
+                </div>
+              )}
+
+              {selected.points && selected.points.length > 0 && (
+                <ul style={{ margin: '0 0 12px 18px', padding: 0, fontSize: '11px', lineHeight: 1.5 }}>
+                  {selected.points.map((pt, i) => (
+                    <li key={i} style={{ marginBottom: '4px' }}>{pt}</li>
+                  ))}
+                </ul>
+              )}
+
+              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                <button type="button" className="win-border-outset" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer' }} onClick={() => openWindow('projectShowcase')}>
+                  View Related Projects
+                </button>
+                <button type="button" className="win-border-outset" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer' }} onClick={() => openWindow('education')}>
+                  Open Education.exe
+                </button>
+              </div>
+            </>
+          ) : (
+            <div style={{ color: '#666' }}>No matching records.</div>
+          )}
         </div>
-      </div>
-
-      {/* Footer Close Button */}
-      <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '10px' }}>
-        <button 
-          className="win-control-btn"
-          onClick={() => closeWindow('experience')}
-          style={{ width: '80px', height: '22px', fontSize: '11px', cursor: 'pointer' }}
-        >
-          Close
-        </button>
       </div>
     </div>
   );
 };
-

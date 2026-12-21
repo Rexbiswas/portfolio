@@ -1,0 +1,56 @@
+.win98-tm {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px;
+  gap: 8px;
+  background: #d4d0c8;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.win98-tm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+}
+
+.win98-tm-table {
+  flex: 1;
+  background: #fff;
+  overflow-y: auto;
+}
+
+.win98-tm-row {
+  display: flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-bottom: 1px solid #eee;
+  cursor: pointer;
+}
+
+.win98-tm-thead {
+  background: #d4d0c8;
+  font-weight: bold;
+  border-bottom: 1px solid #808080;
+  cursor: default;
+}
+
+.win98-tm-row.selected {
+  background: #000080;
+  color: #fff;
+}
+
+.win98-tm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.win98-tm-btn {
+  padding: 4px 10px;
+  background: #d4d0c8;
+  font-size: 11px;
+  cursor: pointer;
+}
