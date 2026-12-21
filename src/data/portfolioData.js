@@ -263,7 +263,7 @@ export const portfolioData = {
   ],
 
   resume: {
-    pdfPath: '/resume.pdf',
+    pdfPath: '/document/Rishi_Biswas_Full_Stack_Developer_CV.pdf',
     fileName: 'Rishi_Biswas_Full_Stack_Developer_CV.pdf',
   },
 };
