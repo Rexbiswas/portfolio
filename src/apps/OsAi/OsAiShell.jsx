@@ -36,7 +36,6 @@ export const OsAiShell = () => {
   });
   const [input, setInput] = useState('');
   const [search, setSearch] = useState('');
-  const [showConfig, setShowConfig] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const abortControllerRef = useRef(null);
@@ -189,7 +188,7 @@ export const OsAiShell = () => {
   };
 
   const menuHandlersRef = useRef({});
-  menuHandlersRef.current = { handleClear, handleExport, toggleVoice, setShowConfig };
+  menuHandlersRef.current = { handleClear, handleExport, toggleVoice };
 
   useEffect(() => {
     const onMenuCmd = (e) => {
@@ -198,7 +197,6 @@ export const OsAiShell = () => {
       if (cmd === 'ai:clear') menuHandlersRef.current.handleClear?.();
       else if (cmd === 'ai:export') menuHandlersRef.current.handleExport?.();
       else if (cmd === 'ai:toggleVoice') menuHandlersRef.current.toggleVoice?.();
-      else if (cmd === 'ai:toggleConfig') menuHandlersRef.current.setShowConfig?.((p) => !p);
     };
     window.addEventListener('portfolio_app_menu_cmd', onMenuCmd);
     return () => window.removeEventListener('portfolio_app_menu_cmd', onMenuCmd);
@@ -221,9 +219,6 @@ export const OsAiShell = () => {
           {voiceEnabled ? <Volume2 size={11} /> : <VolumeX size={11} />}
           <span>{voiceEnabled ? 'Voice ON' : 'Voice OFF'}</span>
         </button>
-        <button type="button" className="win-border-outset" style={{ padding: '2px 8px', cursor: 'pointer' }} onClick={() => setShowConfig((p) => !p)}>
-          {showConfig ? 'Hide Config' : 'AI Config'}
-        </button>
         <button type="button" className="win-border-outset" style={{ padding: '2px 8px', cursor: 'pointer' }} onClick={handleExport}>
           Export
         </button>
@@ -231,17 +226,6 @@ export const OsAiShell = () => {
           Clear
         </button>
       </div>
-
-      {showConfig && (
-        <div className="win-border-inset" style={{ background: '#ece9d8', padding: '8px', fontSize: '10px' }}>
-          <strong>Persona AI Configuration:</strong> Live SSE LLM Streaming with automatic Local CV Fallback active.
-          <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
-            <button type="button" className="win-border-outset" style={{ padding: '2px 6px', cursor: 'pointer' }} onClick={() => openWindow('projectShowcase')}>Open Projects</button>
-            <button type="button" className="win-border-outset" style={{ padding: '2px 6px', cursor: 'pointer' }} onClick={() => openWindow('resume')}>Open Resume.exe</button>
-            <button type="button" className="win-border-outset" style={{ padding: '2px 6px', cursor: 'pointer' }} onClick={() => openWindow('contact')}>Open Contact.exe</button>
-          </div>
-        </div>
-      )}
 
       <div className="win-border-inset" style={{ flex: 1, background: '#fff', color: '#000', overflowY: 'auto', padding: '8px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
         {visibleMessages.map((m) => (

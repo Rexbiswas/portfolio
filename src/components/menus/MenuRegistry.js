@@ -341,7 +341,6 @@ export const getApplicationMenus = (appId, context = {}) => {
           id: 'view',
           label: 'View',
           items: [
-            { id: 'ai-cfg', label: 'Toggle AI Config', action: 'appCmd', payload: 'ai:toggleConfig' },
             { id: 'ai-fs', label: 'Full Screen', checked: isFullscreen, action: 'toggleFullscreen' },
           ],
         },
