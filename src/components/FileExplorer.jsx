@@ -14,7 +14,6 @@ import {
   PinIcon,
   FxBackIcon,
   FxForwardIcon,
-  FxReloadIcon,
   getFileIcon
 } from './Icons';
 
@@ -1513,13 +1512,6 @@ export const FileExplorer = () => {
           title="Up to Parent"
         >
           <FolderIcon size={13} />
-        </button>
-        <button 
-          className="fe-nav-btn"
-          onClick={() => navigateTo(currentPath)}
-          title="Refresh"
-        >
-          <FxReloadIcon size={12} color="#000" />
         </button>
 
         {/* Path Breadcrumbs / Address Input */}

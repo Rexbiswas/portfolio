@@ -47,6 +47,10 @@ export const GitHubExplorer = () => {
 
   useEffect(() => {
     loadData(false);
+    const interval = setInterval(() => {
+      loadData(true);
+    }, 60 * 1000);
+    return () => clearInterval(interval);
   }, [loadData]);
 
   useEffect(() => {
@@ -183,14 +187,9 @@ export const GitHubExplorer = () => {
           <option value="updated">Recently Updated</option>
           <option value="stars">Most Stars</option>
         </select>
-        <button
-          type="button"
-          onClick={() => loadData(true)}
-          disabled={loading}
-          className="win-border-outset win98-gh-refresh"
-        >
-          {loading ? 'Loading...' : 'Refresh'}
-        </button>
+        <span style={{ fontSize: '10px', color: '#006400', fontWeight: 'bold', whiteSpace: 'nowrap' }}>
+          {loading ? 'Syncing...' : '● Live'}
+        </span>
       </div>
 
       {cacheNotice && (

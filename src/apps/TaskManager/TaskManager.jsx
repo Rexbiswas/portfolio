@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useStore, retroConfirm, notify } from '../../store';
 import { appRegistry } from '../../registry/appRegistry';
 import { SHORTCUT_SCOPES } from '../../system/keyboard/shortcutScopes';
@@ -9,6 +9,13 @@ export const TaskManager = () => {
   const { windows, focusedWindow, closeWindow, focusWindow, openWindow } = useStore();
   const [selectedId, setSelectedId] = useState(null);
   const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRefreshTick((t) => t + 1);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const runningApps = useMemo(() => {
     void refreshTick;
@@ -89,13 +96,7 @@ export const TaskManager = () => {
     <div className="win98-tm">
       <div className="win98-tm-header">
         <span>Applications &amp; Simulated Processes ({runningApps.length})</span>
-        <button
-          type="button"
-          className="win-border-outset win98-tm-btn"
-          onClick={() => setRefreshTick((t) => t + 1)}
-        >
-          Refresh (F5)
-        </button>
+        <span style={{ fontSize: '10px', color: '#006400', fontWeight: 'bold' }}>● Live</span>
       </div>
 
       <div className="win98-tm-table win-border-inset" role="listbox" aria-label="Running processes">

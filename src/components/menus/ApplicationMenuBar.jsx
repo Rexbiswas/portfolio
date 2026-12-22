@@ -33,7 +33,10 @@ export const ApplicationMenuBar = ({ appId }) => {
   }, [focusedWindow, appId]);
 
   useEffect(() => {
-    const close = () => setActiveMenuId(null);
+    const close = (e) => {
+      if (barRef.current && barRef.current.contains(e.target)) return;
+      setActiveMenuId(null);
+    };
     window.addEventListener('mousedown', close);
     return () => window.removeEventListener('mousedown', close);
   }, []);
@@ -75,7 +78,6 @@ export const ApplicationMenuBar = ({ appId }) => {
         ref={barRef}
         className="win98-menubar"
         role="menubar"
-        onMouseDown={(e) => e.stopPropagation()}
       >
         {menus.map((menu) => {
           const isOpen = activeMenuId === menu.id;

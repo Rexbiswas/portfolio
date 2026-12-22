@@ -4,7 +4,6 @@ import {
   ExternalLink,
   Copy,
   Check,
-  RefreshCw,
   Send,
   Star,
   GitFork,
@@ -546,6 +545,10 @@ export const MobileGitHubApp = () => {
 
   useEffect(() => {
     loadData(false);
+    const interval = setInterval(() => {
+      loadData(true);
+    }, 60 * 1000);
+    return () => clearInterval(interval);
   }, []);
 
   return (
@@ -556,9 +559,9 @@ export const MobileGitHubApp = () => {
             ? `Cached (${new Date(state.cachedAt).toLocaleTimeString()})`
             : 'Live GitHub API'}
         </span>
-        <button type="button" className="lumia-metro-btn" onClick={() => loadData(true)}>
-          <RefreshCw size={13} /> Refresh
-        </button>
+        <span style={{ fontSize: 12, color: 'var(--lumia-accent)' }}>
+          {state.loading ? 'Syncing...' : '● Live'}
+        </span>
       </div>
 
       {state.loading && <div className="lumia-card">Loading GitHub profile & repositories...</div>}
