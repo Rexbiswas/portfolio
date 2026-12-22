@@ -236,6 +236,13 @@ export const getApplicationMenus = (appId, context = {}) => {
           items: [
             { id: 'cp-all', label: 'All Control Panel Items', action: 'appCmd', payload: 'cp:home' },
             { type: 'separator' },
+            { id: 'cp-disp', label: 'Display...', action: 'openControlApplet', payload: 'display' },
+            { id: 'cp-mouse', label: 'Mouse...', action: 'openControlApplet', payload: 'mouse' },
+            { id: 'cp-kb', label: 'Keyboard...', action: 'openControlApplet', payload: 'keyboard' },
+            { id: 'cp-sounds', label: 'Sounds...', action: 'openControlApplet', payload: 'sounds' },
+            { id: 'cp-dt', label: 'Date and Time...', action: 'openControlApplet', payload: 'dateTime' },
+            { id: 'cp-sys', label: 'System...', action: 'openControlApplet', payload: 'system' },
+            { type: 'separator' },
             { id: 'cp-close', label: 'Close', shortcut: 'Alt+F4', action: 'closeCurrentWindow' },
           ],
         },
@@ -247,11 +254,20 @@ export const getApplicationMenus = (appId, context = {}) => {
           ],
         },
         {
+          id: 'search',
+          label: 'Search',
+          items: [
+            { id: 'cp-search', label: 'Search Portfolio OS...', action: 'openSearchDialog' },
+          ],
+        },
+        {
           id: 'view',
           label: 'View',
           items: [
             { id: 'cp-classic', label: 'Classic View', action: 'appCmd', payload: 'cp:classic' },
             { id: 'cp-category', label: 'Category View', action: 'appCmd', payload: 'cp:category' },
+            { type: 'separator' },
+            { id: 'cp-fs', label: 'Full Screen', checked: isFullscreen, action: 'toggleFullscreen' },
           ],
         },
         {
@@ -259,11 +275,44 @@ export const getApplicationMenus = (appId, context = {}) => {
           label: 'Tools',
           items: [
             { id: 'cp-themes', label: 'Manage Themes...', action: 'openControlApplet', payload: 'themes' },
+            { id: 'cp-appearance', label: 'Appearance...', action: 'openControlApplet', payload: 'appearance' },
+            { id: 'cp-folder', label: 'Folder Options...', action: 'openControlApplet', payload: 'folderOptions' },
+            { type: 'separator' },
             ...commonToolsItems,
           ],
         },
         commonWindowMenu,
         commonHelpMenu('Control Panel Help'),
+      ];
+
+    case 'displayProperties':
+      return [
+        {
+          id: 'file',
+          label: 'File',
+          items: [
+            { id: 'dp-close', label: 'Close', shortcut: 'Alt+F4', action: 'closeCurrentWindow' },
+          ],
+        },
+        {
+          id: 'view',
+          label: 'View',
+          items: [
+            { id: 'dp-fs', label: 'Full Screen', checked: isFullscreen, action: 'toggleFullscreen' },
+          ],
+        },
+        {
+          id: 'tools',
+          label: 'Tools',
+          items: [
+            { id: 'dp-cp', label: 'Open Control Panel...', action: 'openApp', payload: 'controlPanel' },
+            { id: 'dp-themes', label: 'Manage Themes...', action: 'openControlApplet', payload: 'themes' },
+            { type: 'separator' },
+            ...commonToolsItems,
+          ],
+        },
+        commonWindowMenu,
+        commonHelpMenu('Display Properties Help'),
       ];
 
     case 'orianAI':
@@ -272,7 +321,8 @@ export const getApplicationMenus = (appId, context = {}) => {
           id: 'file',
           label: 'File',
           items: [
-            { id: 'ai-new', label: 'New Conversation', enabled: false },
+            { id: 'ai-new', label: 'New / Clear Conversation', action: 'appCmd', payload: 'ai:clear' },
+            { id: 'ai-export', label: 'Export Conversation to Clipboard', action: 'appCmd', payload: 'ai:export' },
             { type: 'separator' },
             { id: 'ai-close', label: 'Close', shortcut: 'Alt+F4', action: 'closeCurrentWindow' },
           ],
@@ -281,8 +331,18 @@ export const getApplicationMenus = (appId, context = {}) => {
           id: 'edit',
           label: 'Edit',
           items: [
-            { id: 'ai-copy', label: 'Copy', shortcut: 'Ctrl+C', action: 'copySelection' },
+            { id: 'ai-copy', label: 'Copy Selection', shortcut: 'Ctrl+C', action: 'copySelection' },
             { id: 'ai-select-all', label: 'Select All', shortcut: 'Ctrl+A', action: 'selectAllText' },
+            { type: 'separator' },
+            { id: 'ai-voice', label: 'Toggle Voice Output', action: 'appCmd', payload: 'ai:toggleVoice' },
+          ],
+        },
+        {
+          id: 'view',
+          label: 'View',
+          items: [
+            { id: 'ai-cfg', label: 'Toggle AI Config', action: 'appCmd', payload: 'ai:toggleConfig' },
+            { id: 'ai-fs', label: 'Full Screen', checked: isFullscreen, action: 'toggleFullscreen' },
           ],
         },
         {
@@ -292,6 +352,91 @@ export const getApplicationMenus = (appId, context = {}) => {
         },
         commonWindowMenu,
         commonHelpMenu('Persona AI Help'),
+      ];
+
+    case 'aboutMe':
+    case 'resume':
+    case 'projectShowcase':
+    case 'experience':
+    case 'education':
+      return [
+        {
+          id: 'file',
+          label: 'File',
+          items: [
+            { id: 'pf-print-prev', label: 'Print Preview...', action: 'openPrintPreview' },
+            { id: 'pf-print', label: 'Print...', action: 'printPage' },
+            { type: 'separator' },
+            { id: 'pf-close', label: 'Close', shortcut: 'Alt+F4', action: 'closeCurrentWindow' },
+          ],
+        },
+        {
+          id: 'edit',
+          label: 'Edit',
+          items: [
+            { id: 'pf-copy', label: 'Copy Selection', shortcut: 'Ctrl+C', action: 'copySelection' },
+            { id: 'pf-sel', label: 'Select All', shortcut: 'Ctrl+A', action: 'selectAllText' },
+          ],
+        },
+        {
+          id: 'search',
+          label: 'Search',
+          items: [
+            { id: 'pf-search', label: 'Search Portfolio OS...', action: 'openSearchDialog' },
+          ],
+        },
+        {
+          id: 'view',
+          label: 'View',
+          items: [
+            { id: 'pf-fs', label: 'Full Screen', checked: isFullscreen, action: 'toggleFullscreen' },
+          ],
+        },
+        { id: 'tools', label: 'Tools', items: commonToolsItems },
+        commonWindowMenu,
+        commonHelpMenu(`${appTitle} Help`),
+      ];
+
+    case 'calculator':
+      return [
+        {
+          id: 'edit',
+          label: 'Edit',
+          items: [
+            { id: 'calc-copy', label: 'Copy Result', shortcut: 'Ctrl+C', action: 'copySelection' },
+          ],
+        },
+        {
+          id: 'view',
+          label: 'View',
+          items: [
+            { id: 'calc-fs', label: 'Full Screen', checked: isFullscreen, action: 'toggleFullscreen' },
+          ],
+        },
+        commonWindowMenu,
+        commonHelpMenu('Calculator Help'),
+      ];
+
+    case 'taskManager':
+      return [
+        {
+          id: 'file',
+          label: 'File',
+          items: [
+            { id: 'tm-run', label: 'New Task (Run...)', action: 'openRun' },
+            { type: 'separator' },
+            { id: 'tm-exit', label: 'Exit Task Manager', shortcut: 'Alt+F4', action: 'closeCurrentWindow' },
+          ],
+        },
+        {
+          id: 'view',
+          label: 'View',
+          items: [
+            { id: 'tm-fs', label: 'Full Screen', checked: isFullscreen, action: 'toggleFullscreen' },
+          ],
+        },
+        commonWindowMenu,
+        commonHelpMenu('Task Manager Help'),
       ];
 
     default:

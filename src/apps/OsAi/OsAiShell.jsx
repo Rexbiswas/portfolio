@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Mic, MicOff, Volume2, VolumeX } from 'lucide-react';
 import { portfolioData } from '../../data/portfolioData';
-import { useStore, retroConfirm, notify } from '../../store';
+import { useStore, notify } from '../../store';
 import { Win98Icon } from '../../components/os/Win98Icon';
 import { streamOsAiMessage, getOsAiSuggestedActions } from '../../services/osAiClient';
 import { useVoiceInput } from '../../hooks/useVoiceInput';
@@ -157,24 +157,29 @@ export const OsAiShell = () => {
   };
 
   const handleClear = () => {
-    retroConfirm({
-      title: 'Clear Persona AI Conversation',
-      message: 'Clear the current Persona AI conversation history?',
-      iconType: 'warning',
-      confirmText: 'Clear',
-      cancelText: 'Cancel',
-      onConfirm: () => {
-        stopListening();
-        stopSpeaking();
-        activeReqIdRef.current += 1;
-        abortControllerRef.current?.abort();
-        abortControllerRef.current = null;
-        setIsStreaming(false);
-        setStatusNote('');
-        setMessages(INITIAL_MESSAGES);
-        notify({ type: 'info', title: 'Persona AI', message: 'Conversation cleared.' });
+    stopListening();
+    stopSpeaking();
+    activeReqIdRef.current += 1;
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setIsStreaming(false);
+    setStatusNote('');
+    setInput('');
+    setSearch('');
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage error
+    }
+    setMessages([
+      {
+        id: 'msg-welcome',
+        role: 'assistant',
+        text: WELCOME_TEXT,
+        ts: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
-    });
+    ]);
+    notify({ type: 'info', title: 'Persona AI', message: 'Conversation cleared.' });
   };
 
   const handleExport = () => {
@@ -182,6 +187,22 @@ export const OsAiShell = () => {
     navigator.clipboard?.writeText(text).catch(() => {});
     notify({ type: 'success', title: 'Persona AI', message: 'Conversation exported to clipboard.' });
   };
+
+  const menuHandlersRef = useRef({});
+  menuHandlersRef.current = { handleClear, handleExport, toggleVoice, setShowConfig };
+
+  useEffect(() => {
+    const onMenuCmd = (e) => {
+      if (e.detail?.appId !== 'orianAI') return;
+      const cmd = e.detail.cmd;
+      if (cmd === 'ai:clear') menuHandlersRef.current.handleClear?.();
+      else if (cmd === 'ai:export') menuHandlersRef.current.handleExport?.();
+      else if (cmd === 'ai:toggleVoice') menuHandlersRef.current.toggleVoice?.();
+      else if (cmd === 'ai:toggleConfig') menuHandlersRef.current.setShowConfig?.((p) => !p);
+    };
+    window.addEventListener('portfolio_app_menu_cmd', onMenuCmd);
+    return () => window.removeEventListener('portfolio_app_menu_cmd', onMenuCmd);
+  }, []);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '8px', gap: '6px', background: 'var(--win-bg, #d4d0c8)', fontSize: '11px' }}>

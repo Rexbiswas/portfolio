@@ -168,6 +168,7 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
     abortControllerRef.current = null;
     setIsStreaming(false);
     setStatusNote('');
+    setInput('');
     setMessages([INITIAL_MOBILE_OSAI_MSG]);
   };
 
