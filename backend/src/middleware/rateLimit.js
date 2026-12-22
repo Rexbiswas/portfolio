@@ -14,7 +14,7 @@ export function createRateLimiter({ windowMs = WINDOW_MS, max = MAX_REQUESTS_PER
       const retryAfterSec = Math.max(1, Math.ceil((windowMs - (now - oldest)) / 1000));
       res.setHeader('Retry-After', String(retryAfterSec));
       return res.status(429).json({
-        error: 'Too many OS AI requests. Please wait a moment and try again.',
+        error: 'Too many Persona AI requests. Please wait a moment and try again.',
         code: 'RATE_LIMIT',
       });
     }

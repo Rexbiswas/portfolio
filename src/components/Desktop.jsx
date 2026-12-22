@@ -868,7 +868,7 @@ export const Desktop = () => {
           ? app.titlebarIcon()
           : app.icon(14, { isFull: recycleBin.length > 0 });
 
-        const menubar = app.id !== 'notepad' ? <ApplicationMenuBar appId={app.id} /> : undefined;
+        const menubar = !['notepad', 'skills'].includes(app.id) ? <ApplicationMenuBar appId={app.id} /> : undefined;
 
         return (
           <RetroWindow

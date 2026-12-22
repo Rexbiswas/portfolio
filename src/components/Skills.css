@@ -10,21 +10,39 @@
   box-sizing: border-box;
 }
 
-/* Classic Menu Bar */
-.win98-skills-menubar {
+/* Etched toolbar grabber handle (IE5 style) */
+.win98-ie-grabber {
+  width: 3px;
+  height: 18px;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  margin-right: 4px;
+  flex-shrink: 0;
+}
+
+/* 1. Classic IE5 Menu Bar + Throbber */
+.win98-skills-menubar-row {
   display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px 4px;
+  align-items: stretch;
   background-color: #c0c0c0;
   border-bottom: 1px solid #808080;
-  position: relative;
   flex-shrink: 0;
+}
+
+.win98-skills-menubar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 2px 4px;
+  position: relative;
+  min-width: 0;
 }
 
 .win98-skills-menu-trigger {
   background: transparent;
   border: 1px solid transparent;
+  border-radius: 0;
   padding: 2px 6px;
   font-family: inherit;
   font-size: 11px;
@@ -42,14 +60,14 @@
   position: absolute;
   top: 100%;
   left: 0;
-  min-width: 170px;
+  min-width: 185px;
   background-color: #c0c0c0;
   border-top: 2px solid #ffffff;
   border-left: 2px solid #ffffff;
   border-right: 2px solid #404040;
   border-bottom: 2px solid #404040;
   padding: 2px;
-  z-index: 50;
+  z-index: 60;
 }
 
 .win98-skills-dropdown-item {
@@ -57,6 +75,7 @@
   text-align: left;
   background: transparent;
   border: none;
+  border-radius: 0;
   padding: 4px 10px;
   font-family: inherit;
   font-size: 11px;
@@ -83,12 +102,33 @@
   margin: 3px 2px;
 }
 
-/* Navigation Toolbar */
+.win98-ie-throbber {
+  width: 36px;
+  min-height: 22px;
+  background-color: #000000;
+  border-left: 1px solid #808080;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.win98-ie-throbber.spinning svg {
+  animation: win98Throb 0.45s steps(4) infinite;
+}
+
+@keyframes win98Throb {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+/* 2. IE5 Navigation Toolbar (Icon above Label) */
 .win98-skills-toolbar {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 6px;
+  gap: 2px;
+  padding: 3px 4px;
   background-color: #c0c0c0;
   border-top: 1px solid #ffffff;
   border-bottom: 1px solid #808080;
@@ -96,28 +136,44 @@
   flex-shrink: 0;
 }
 
+.win98-skills-toolbar-sep {
+  width: 2px;
+  height: 30px;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  margin: 0 3px;
+}
+
 .win98-skills-nav-btn {
   display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 4px;
-  padding: 3px 7px;
+  justify-content: center;
+  gap: 2px;
+  min-width: 44px;
+  padding: 3px 6px;
   background-color: #c0c0c0;
-  border-top: 1px solid #ffffff;
-  border-left: 1px solid #ffffff;
-  border-right: 1px solid #404040;
-  border-bottom: 1px solid #404040;
+  border: 1px solid transparent;
+  border-radius: 0;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 10px;
   color: #000000;
   cursor: pointer;
 }
 
-.win98-skills-nav-btn:active:not(:disabled) {
-  border-top: 1px solid #404040;
-  border-left: 1px solid #404040;
+.win98-skills-nav-btn:hover:not(:disabled) {
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+}
+
+.win98-skills-nav-btn:active:not(:disabled),
+.win98-skills-nav-btn.active {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
   border-right: 1px solid #ffffff;
   border-bottom: 1px solid #ffffff;
-  padding: 4px 6px 2px 8px;
 }
 
 .win98-skills-nav-btn:disabled {
@@ -125,33 +181,36 @@
   cursor: default;
 }
 
-/* Address Bar */
+/* 3. IE5 Address Bar */
 .win98-skills-address-row {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 6px;
+  gap: 4px;
+  padding: 3px 4px;
   background-color: #c0c0c0;
   border-top: 1px solid #ffffff;
   border-bottom: 1px solid #808080;
   flex-shrink: 0;
+  position: relative;
 }
 
 .win98-skills-address-box {
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   background-color: #ffffff;
   border-top: 2px solid #808080;
   border-left: 2px solid #808080;
   border-right: 2px solid #ffffff;
   border-bottom: 2px solid #ffffff;
-  padding: 2px 6px;
+  padding: 1px 2px 1px 5px;
   min-width: 0;
+  position: relative;
 }
 
 .win98-skills-address-text {
+  flex: 1;
   font-family: inherit;
   font-size: 11px;
   color: #000000;
@@ -161,7 +220,76 @@
   user-select: text;
 }
 
-/* Browser Content Viewport */
+.win98-address-combo-btn {
+  width: 15px;
+  height: 15px;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #404040;
+  border-bottom: 1px solid #404040;
+  border-radius: 0;
+  font-size: 8px;
+  line-height: 1;
+  color: #000000;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.win98-address-go-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
+  border-right: 1px solid #808080;
+  border-bottom: 1px solid #808080;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.win98-address-go-btn:active {
+  border-top: 1px solid #808080;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+}
+
+/* Optional Search / History Strip */
+.win98-skills-subbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 6px;
+  background-color: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  flex-shrink: 0;
+}
+
+.win98-skills-search-input {
+  flex: 1;
+  background: #ffffff;
+  color: #000000;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 2px 5px;
+  font-family: inherit;
+  font-size: 11px;
+}
+
+/* 4. Browser Content Viewport */
 .win98-skills-viewport {
   flex: 1;
   min-height: 0;
@@ -172,8 +300,8 @@
   border-left: 2px solid #808080;
   border-right: 2px solid #ffffff;
   border-bottom: 2px solid #ffffff;
-  margin: 4px;
-  padding: 12px 14px;
+  margin: 3px;
+  padding: 10px 12px;
   user-select: text;
 }
 
@@ -181,23 +309,24 @@
   font-size: 12px;
 }
 
-/* Retro Page Header */
+/* Retro Page Header (Classic late-90s local page) */
 .win98-skills-header {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #c0c0c0;
+  padding: 8px 10px;
+  background-color: #f4f6fa;
+  border: 1px solid #a0b0c8;
   margin-bottom: 10px;
 }
 
 .win98-skills-badge {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   background-color: #000080;
   color: #ffffff;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 20px;
+  font-size: 19px;
   font-weight: bold;
   display: flex;
   align-items: center;
@@ -209,11 +338,11 @@
   border-bottom: 1px solid #000040;
 }
 
-/* Classic Raised Windows 98 Category Tabs */
+/* Authentic Windows 98 Property-Sheet Tabs (#C0C0C0) */
 .win98-skills-tabs {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
+  gap: 1px;
   flex-wrap: wrap;
   margin-bottom: -1px;
   position: relative;
@@ -227,6 +356,7 @@
   border-left: 2px solid #ffffff;
   border-right: 2px solid #404040;
   border-bottom: 1px solid #808080;
+  border-radius: 0;
   font-family: inherit;
   font-size: 11px;
   color: #000000;
@@ -234,14 +364,14 @@
 }
 
 .win98-skills-tab.active {
-  background-color: #f4f4f4;
-  border-bottom: 2px solid #f4f4f4;
+  background-color: #c0c0c0;
+  border-bottom: 2px solid #c0c0c0;
   padding-top: 6px;
   font-weight: bold;
 }
 
 .win98-skills-tabpanel {
-  background-color: #f4f4f4;
+  background-color: #c0c0c0;
   border-top: 2px solid #ffffff;
   border-left: 2px solid #ffffff;
   border-right: 2px solid #404040;
@@ -252,10 +382,10 @@
   gap: 10px;
 }
 
-/* HTML Fieldsets & Legends */
+/* Etched Windows 98 Fieldsets & Legends */
 .win98-skills-fieldset {
   border: 1px solid #808080;
-  box-shadow: inset 1px 1px 0 #ffffff;
+  box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
   margin: 0;
   padding: 8px 10px 10px;
 }
@@ -263,8 +393,21 @@
 .win98-skills-fieldset legend {
   padding: 0 5px;
   font-weight: bold;
-  color: #000080;
+  color: #000000;
   font-size: 11px;
+}
+
+/* Sunken white listbox inside fieldset (Modems Properties style) */
+.win98-skills-listbox {
+  background-color: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
 }
 
 .win98-skill-row {
@@ -275,7 +418,8 @@
   padding: 3px 6px;
   width: 100%;
   background: transparent;
-  border: 1px solid transparent;
+  border: 1px dotted transparent;
+  border-radius: 0;
   text-align: left;
   font-family: inherit;
   font-size: 11px;
@@ -291,6 +435,7 @@
 .win98-skill-row.selected {
   background-color: #000080;
   color: #ffffff;
+  border-color: #ffff00;
 }
 
 .win98-skill-name {
@@ -301,7 +446,7 @@
   white-space: nowrap;
 }
 
-/* 16-Segment Navy Progress Bar */
+/* 16-Segment Navy Progress Bar (Setup / Defrag style) */
 .win98-skill-meter-wrap {
   display: inline-flex;
   align-items: center;
@@ -366,15 +511,48 @@
   justify-content: center;
   font-size: 9px;
   font-weight: bold;
-  color: #000080;
+  color: #000000;
   flex-shrink: 0;
 }
 
-/* Status Bar */
+.win98-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.win98-dialog-btn {
+  min-width: 74px;
+  padding: 3px 10px;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 11px;
+  color: #000000;
+  cursor: pointer;
+}
+
+.win98-dialog-btn:active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.win98-dialog-btn.default {
+  outline: 1px solid #000000;
+}
+
+/* 5. IE5 Status Bar */
 .win98-skills-statusbar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 2px 4px;
   background-color: #c0c0c0;
   border-top: 1px solid #ffffff;
@@ -391,6 +569,9 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .win98-skills-activity {

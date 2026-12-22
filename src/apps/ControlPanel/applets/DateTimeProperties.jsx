@@ -1,6 +1,52 @@
 import React, { useState, useEffect } from 'react';
 import { useSettingsStore } from '../../../system/settings/settingsStore';
 import { notify } from '../../../store';
+import { Win98Select } from '../../../components/os/Win98Select';
+
+const Win98AnalogClock = ({ date }) => {
+  const sec = date.getSeconds();
+  const min = date.getMinutes() + sec / 60;
+  const hr = (date.getHours() % 12) + min / 60;
+  return (
+    <svg width="110" height="110" viewBox="0 0 110 110" style={{ display: 'block' }}>
+      <circle cx="55" cy="55" r="50" fill="#c0c0c0" stroke="#808080" strokeWidth="2" />
+      <circle cx="55" cy="55" r="46" fill="#ffffff" stroke="#000000" strokeWidth="1" />
+      {Array.from({ length: 12 }).map((_, i) => {
+        const ang = (i * 30 * Math.PI) / 180;
+        const x1 = 55 + Math.sin(ang) * 38;
+        const y1 = 55 - Math.cos(ang) * 38;
+        const x2 = 55 + Math.sin(ang) * 43;
+        const y2 = 55 - Math.cos(ang) * 43;
+        return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#000080" strokeWidth={i % 3 === 0 ? '2' : '1'} />;
+      })}
+      <line
+        x1="55"
+        y1="55"
+        x2={55 + Math.sin((hr * 30 * Math.PI) / 180) * 24}
+        y2={55 - Math.cos((hr * 30 * Math.PI) / 180) * 24}
+        stroke="#000000"
+        strokeWidth="2.5"
+      />
+      <line
+        x1="55"
+        y1="55"
+        x2={55 + Math.sin((min * 6 * Math.PI) / 180) * 34}
+        y2={55 - Math.cos((min * 6 * Math.PI) / 180) * 34}
+        stroke="#000000"
+        strokeWidth="1.8"
+      />
+      <line
+        x1="55"
+        y1="55"
+        x2={55 + Math.sin((sec * 6 * Math.PI) / 180) * 37}
+        y2={55 - Math.cos((sec * 6 * Math.PI) / 180) * 37}
+        stroke="#008080"
+        strokeWidth="1"
+      />
+      <circle cx="55" cy="55" r="2.5" fill="#000000" />
+    </svg>
+  );
+};
 
 export const DateTimePropertiesApplet = ({ onBack, initialTab = 'dateTime' }) => {
   const { settings, updateSection, resetSection } = useSettingsStore();
@@ -34,26 +80,31 @@ export const DateTimePropertiesApplet = ({ onBack, initialTab = 'dateTime' }) =>
       <div className="win98-applet-content win-border-inset">
         {tab === 'dateTime' ? (
           <fieldset className="win98-applet-fieldset">
-            <legend>Live Device Clock Preview</legend>
-            <div style={{ padding: '8px', background: '#fff', textAlign: 'center', fontWeight: 'bold' }} className="win-border-inset">
-              <div>
-                {now.toLocaleDateString(dt.locale || undefined, {
-                  weekday: 'long',
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
+            <legend>Date &amp; Time</legend>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap', padding: '6px' }} className="win-border-inset">
+              <div style={{ background: '#fff', padding: '6px', border: '1px solid #808080' }}>
+                <Win98AnalogClock date={now} />
               </div>
-              <div style={{ fontSize: '14px', color: '#0a246a', marginTop: '4px' }}>
-                {now.toLocaleTimeString(dt.locale || undefined, {
-                  hour: '2-digit',
-                  minute: '2-digit',
-                  second: dt.showSeconds ? '2-digit' : undefined,
-                  hour12: !dt.format24h,
-                })}
-              </div>
-              <div style={{ fontSize: '10px', color: '#555', marginTop: '2px' }}>
-                Time Zone: {dt.timezone}
+              <div style={{ flex: 1, minWidth: 180 }}>
+                <div style={{ fontWeight: 'bold', fontSize: '12px' }}>
+                  {now.toLocaleDateString(dt.locale || undefined, {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </div>
+                <div style={{ fontSize: '16px', fontWeight: 'bold', color: '#000080', marginTop: '4px' }}>
+                  {now.toLocaleTimeString(dt.locale || undefined, {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: dt.showSeconds ? '2-digit' : undefined,
+                    hour12: !dt.format24h,
+                  })}
+                </div>
+                <div style={{ fontSize: '10px', color: '#444', marginTop: '4px' }}>
+                  Time Zone: {dt.timezone}
+                </div>
               </div>
             </div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -74,28 +125,26 @@ export const DateTimePropertiesApplet = ({ onBack, initialTab = 'dateTime' }) =>
             <legend>Locale &amp; Calendar Preferences</legend>
             <div className="win98-applet-row">
               <label>Region / Locale:</label>
-              <select
+              <Win98Select
                 value={dt.locale}
                 onChange={(e) => setDt({ ...dt, locale: e.target.value })}
-                className="win-border-inset"
-                style={{ padding: '2px 4px', background: '#fff', color: '#000' }}
+                style={{ minWidth: 185 }}
               >
                 <option value="en-US">English (United States)</option>
                 <option value="en-IN">English (India)</option>
                 <option value="en-GB">English (United Kingdom)</option>
-              </select>
+              </Win98Select>
             </div>
             <div className="win98-applet-row">
               <label>First Day of Week:</label>
-              <select
+              <Win98Select
                 value={dt.weekStart}
                 onChange={(e) => setDt({ ...dt, weekStart: e.target.value })}
-                className="win-border-inset"
-                style={{ padding: '2px 4px', background: '#fff', color: '#000' }}
+                style={{ minWidth: 120 }}
               >
                 <option value="sunday">Sunday</option>
                 <option value="monday">Monday</option>
-              </select>
+              </Win98Select>
             </div>
             <div style={{ fontSize: '10px', color: '#444' }}>
               Sample Number: {(1234567.89).toLocaleString(dt.locale)}

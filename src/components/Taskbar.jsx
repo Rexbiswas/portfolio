@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useStore, openRunDialog } from '../store';
 import { portfolioData } from '../data/portfolioData';
 import { appRegistry, getRegistryApp, getStartMenuRegistryApps } from '../registry/appRegistry';
-import { StartLogo, ShutdownIcon, ChevronUpIcon, RetroGlobeIcon, UnpinIcon, FolderIcon } from './Icons';
+import { StartLogo, ShutdownIcon, ChevronUpIcon, RetroGlobeIcon, RetroBellIcon, UnpinIcon, FolderIcon } from './Icons';
 import { Win98Icon } from './os/Win98Icon';
 import { ShortcutHint } from './keyboard/ShortcutHint';
 import { LinkedInIcon, GmailIcon, WhatsAppIcon } from './SocialIcons';
@@ -540,7 +540,7 @@ export const Taskbar = () => {
           title="Notification Center"
           style={{ position: 'relative', cursor: 'pointer', padding: '0 3px', fontSize: '11px' }}
         >
-          <span>🔔</span>
+          <RetroBellIcon size={15} />
           {notificationHistory.filter((n) => !n.read).length > 0 && (
             <span
               style={{

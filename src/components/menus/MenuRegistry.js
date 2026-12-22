@@ -291,7 +291,7 @@ export const getApplicationMenus = (appId, context = {}) => {
           items: commonToolsItems,
         },
         commonWindowMenu,
-        commonHelpMenu('OS AI Help'),
+        commonHelpMenu('Persona AI Help'),
       ];
 
     default:

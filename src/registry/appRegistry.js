@@ -154,8 +154,8 @@ export const appRegistry = {
 
   orianAI: {
     id: 'orianAI',
-    title: 'OS AI — Portfolio Assistant',
-    desktopLabel: 'OS AI',
+    title: 'Persona AI — Portfolio Assistant',
+    desktopLabel: 'Persona AI',
     icon: (size = 32) => React.createElement(Win98Icon, { name: 'os-ai', size }),
     category: 'ai',
     defaultSize: { width: 480, height: 420 },

@@ -105,7 +105,7 @@ export const LumiaStartScreen = ({
         return {
           kicker: 'Portfolio Shell',
           headline: 'Ask about projects, skills, or CV',
-          subtitle: 'OS AI Assistant',
+          subtitle: 'Persona AI Assistant',
         };
       case 'githubExplorer':
         return {

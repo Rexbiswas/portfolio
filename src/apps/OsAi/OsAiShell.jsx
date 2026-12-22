@@ -9,7 +9,7 @@ import { useJarvisVoice } from '../../hooks/useJarvisVoice';
 
 const STORAGE_KEY = 'portfolio_os_ai_history_v1';
 
-const WELCOME_TEXT = `OS AI Shell initialized for ${portfolioData.profile.name}. Ask about skills, projects, experience, education, contact, or general development topics.`;
+const WELCOME_TEXT = `Persona AI Shell initialized for ${portfolioData.profile.name}. Ask about skills, projects, experience, education, contact, or general development topics.`;
 
 const INITIAL_MESSAGES = [
   {
@@ -54,7 +54,7 @@ export const OsAiShell = () => {
     },
     onError: (msg) => {
       setStatusNote(msg);
-      notify({ type: 'warning', title: 'OS AI Microphone', message: msg });
+      notify({ type: 'warning', title: 'Persona AI Microphone', message: msg });
     },
   });
 
@@ -158,8 +158,8 @@ export const OsAiShell = () => {
 
   const handleClear = () => {
     retroConfirm({
-      title: 'Clear OS AI Conversation',
-      message: 'Clear the current OS AI conversation history?',
+      title: 'Clear Persona AI Conversation',
+      message: 'Clear the current Persona AI conversation history?',
       iconType: 'warning',
       confirmText: 'Clear',
       cancelText: 'Cancel',
@@ -172,7 +172,7 @@ export const OsAiShell = () => {
         setIsStreaming(false);
         setStatusNote('');
         setMessages(INITIAL_MESSAGES);
-        notify({ type: 'info', title: 'OS AI', message: 'Conversation cleared.' });
+        notify({ type: 'info', title: 'Persona AI', message: 'Conversation cleared.' });
       },
     });
   };
@@ -180,14 +180,14 @@ export const OsAiShell = () => {
   const handleExport = () => {
     const text = messages.map((m) => `[${m.ts}] ${m.role.toUpperCase()}: ${m.text}`).join('\n\n');
     navigator.clipboard?.writeText(text).catch(() => {});
-    notify({ type: 'success', title: 'OS AI', message: 'Conversation exported to clipboard.' });
+    notify({ type: 'success', title: 'Persona AI', message: 'Conversation exported to clipboard.' });
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', padding: '8px', gap: '6px', background: 'var(--win-bg, #d4d0c8)', fontSize: '11px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
         <Win98Icon name="os-ai" size={20} />
-        <strong style={{ color: '#0a246a' }}>OS AI</strong>
+        <strong style={{ color: '#0a246a' }}>Persona AI</strong>
         <input
           type="text"
           value={search}
@@ -213,7 +213,7 @@ export const OsAiShell = () => {
 
       {showConfig && (
         <div className="win-border-inset" style={{ background: '#ece9d8', padding: '8px', fontSize: '10px' }}>
-          <strong>OS AI Configuration:</strong> Live SSE LLM Streaming with automatic Local CV Fallback active.
+          <strong>Persona AI Configuration:</strong> Live SSE LLM Streaming with automatic Local CV Fallback active.
           <div style={{ display: 'flex', gap: '6px', marginTop: '4px' }}>
             <button type="button" className="win-border-outset" style={{ padding: '2px 6px', cursor: 'pointer' }} onClick={() => openWindow('projectShowcase')}>Open Projects</button>
             <button type="button" className="win-border-outset" style={{ padding: '2px 6px', cursor: 'pointer' }} onClick={() => openWindow('resume')}>Open Resume.exe</button>
@@ -234,14 +234,14 @@ export const OsAiShell = () => {
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#444', marginBottom: '2px' }}>
-              <strong>{m.role === 'user' ? 'You' : 'OS AI'}</strong>
+              <strong>{m.role === 'user' ? 'You' : 'Persona AI'}</strong>
               <span>
                 {m.ts}{' '}
                 <button
                   type="button"
                   onClick={() => {
                     navigator.clipboard?.writeText(m.text).catch(() => {});
-                    notify({ type: 'info', title: 'OS AI', message: 'Response copied.' });
+                    notify({ type: 'info', title: 'Persona AI', message: 'Response copied.' });
                   }}
                   style={{ border: 'none', background: 'transparent', color: '#0a246a', cursor: 'pointer', fontSize: '10px', textDecoration: 'underline' }}
                 >
@@ -280,7 +280,7 @@ export const OsAiShell = () => {
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder={isListening ? 'Listening... speak now' : 'Ask OS AI about skills, projects, experience, education, or contact...'}
+          placeholder={isListening ? 'Listening... speak now' : 'Ask Persona AI about skills, projects, experience, education, or contact...'}
           className="win-border-inset"
           style={{ flex: 1, padding: '4px 6px', background: '#fff', color: '#000' }}
         />

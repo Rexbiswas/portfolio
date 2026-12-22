@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useSettingsStore } from '../../../system/settings/settingsStore';
 import { playSystemSound } from '../../../system/settings/soundEffects';
 import { notify } from '../../../store';
+import { Win98Select } from '../../../components/os/Win98Select';
 
 const SOUND_EVENTS = [
   ['startup', 'Windows Startup'],
@@ -38,16 +39,15 @@ export const SoundPropertiesApplet = ({ onBack }) => {
           <legend>Master Audio &amp; Scheme</legend>
           <div className="win98-applet-row">
             <label>Sound Scheme:</label>
-            <select
+            <Win98Select
               value={sounds.scheme}
               onChange={(e) => setSounds({ ...sounds, scheme: e.target.value })}
-              className="win-border-inset"
-              style={{ padding: '2px 4px', background: '#fff', color: '#000' }}
+              style={{ minWidth: 170 }}
             >
               <option value="windows-98">Windows 98 Default</option>
               <option value="minimal">Minimal Chimes</option>
               <option value="silent">No Sounds (Silent)</option>
-            </select>
+            </Win98Select>
           </div>
           <div className="win98-applet-row">
             <label>Master Volume ({Math.round((sounds.volume ?? 0.6) * 100)}%):</label>

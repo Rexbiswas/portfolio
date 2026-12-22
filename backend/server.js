@@ -2,6 +2,7 @@ import 'dotenv/config';
 import { pathToFileURL } from 'node:url';
 import express from 'express';
 import osAiRoutes from './src/routes/osAiRoutes.js';
+import weatherRoutes from './src/routes/weatherRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -40,6 +41,7 @@ export function createApp() {
   });
 
   app.use('/api/os-ai', osAiRoutes);
+  app.use('/api/weather', weatherRoutes);
 
   app.get('/api/health', (req, res) => {
     res.json({ ok: true });

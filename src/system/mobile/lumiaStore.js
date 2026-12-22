@@ -67,7 +67,7 @@ export const DEFAULT_LUMIA_TILES = [
   { id: 'tile-education', appId: 'education', title: 'Education', size: 'small', color: '#6a00ff' },
   { id: 'tile-contact', appId: 'contact', title: 'Contact', size: 'small', color: '#d80073' },
   { id: 'tile-github', appId: 'githubExplorer', title: 'GitHub', size: 'medium', color: '#1b1f23' },
-  { id: 'tile-osai', appId: 'orianAI', title: 'OS AI', size: 'wide', color: '#0050ef' },
+  { id: 'tile-osai', appId: 'orianAI', title: 'Persona AI', size: 'wide', color: '#0050ef' },
   { id: 'tile-weather', appId: 'weather', title: 'Weather', size: 'medium', color: '#0284c7' },
   { id: 'tile-torch', appId: 'torch', title: 'Torch', size: 'medium', color: '#d97706' },
   { id: 'tile-settings', appId: 'controlPanel', title: 'Settings', size: 'small', color: '#444444' },
@@ -83,8 +83,10 @@ function loadSavedTiles() {
     const valid = parsed.filter(
       (t) => t && typeof t.id === 'string' && typeof t.appId === 'string' && ['small', 'medium', 'wide', 'large'].includes(t.size)
     );
-    // Migrate legacy saved tiles to include Weather & Torch panels
-    let nextValid = valid;
+    // Migrate legacy saved tiles to include Weather & Torch panels and Persona AI label
+    let nextValid = valid.map((t) =>
+      t.appId === 'orianAI' && t.title === 'OS AI' ? { ...t, title: 'Persona AI' } : t
+    );
     const hasLegacyPair = nextValid.some((t) => t.id === 'tile-explorer') && nextValid.some((t) => t.id === 'tile-terminal');
     if (hasLegacyPair && !nextValid.some((t) => t.id === 'tile-weather')) {
       nextValid = nextValid.filter((t) => t.id !== 'tile-explorer' && t.id !== 'tile-terminal');

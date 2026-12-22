@@ -755,6 +755,27 @@ export const ChevronUpIcon = ({ size = 16, color = '#111111' }) => (
   </svg>
 );
 
+export const RetroBellIcon = ({ size = 16 }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ display: 'block', shapeRendering: 'crispEdges' }}>
+    {/* Top knob */}
+    <rect x="7" y="1" width="2" height="2" fill="#000000" />
+    {/* Bell body outline */}
+    <path
+      d="M5 3H11V4H12V6H13V10H14V12H2V10H3V6H4V4H5V3Z"
+      fill="#f5c518"
+      stroke="#000000"
+      strokeWidth="1"
+    />
+    {/* Highlight */}
+    <rect x="5" y="5" width="1" height="4" fill="#fff59d" />
+    <rect x="6" y="4" width="2" height="1" fill="#fff59d" />
+    {/* Shading */}
+    <rect x="11" y="6" width="1" height="5" fill="#c79100" />
+    {/* Clapper */}
+    <rect x="6" y="12" width="4" height="2" fill="#8d6e00" stroke="#000000" strokeWidth="1" />
+  </svg>
+);
+
 export const SkillsIcon = ({ size = 32 }) => (
   <img 
     src="/firefox.svg" 

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Folder, FileText, ChevronLeft, Send, Trash2, Search, Mic, MicOff, RefreshCw, MapPin, Sun, Moon, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, FolderPlus, FilePlus, Edit3, Copy, Scissors, ClipboardPaste, Info, LayoutGrid, List, Volume2, VolumeX } from 'lucide-react';
+import { Folder, FileText, ChevronLeft, Send, Trash2, Search, Mic, MicOff, MapPin, Sun, Moon, Cloud, CloudRain, CloudSnow, CloudLightning, CloudFog, FolderPlus, FilePlus, Edit3, Copy, Scissors, ClipboardPaste, Info, LayoutGrid, List, Volume2, VolumeX } from 'lucide-react';
 import { getMobileRegistryApps, getMobileAppClassification } from '../../registry/appRegistry';
-import { DEFAULT_WEATHER_COORDS, readCachedWeather, fetchLiveWeather } from '../../services/weatherService';
+import { DEFAULT_WEATHER_COORDS, readCachedWeather, fetchLiveWeather, getExactGpsCoords, resolveLocationName } from '../../services/weatherService';
 import { buildFileMetadata, formatFileSize } from '../../system/filesystem/fileMetadata';
 import { useStore } from '../../store';
 import { useSettingsStore } from '../../system/settings/settingsStore';
@@ -116,7 +116,7 @@ const OsAiNeuralWave = ({ isStreaming, isListening, isSpeaking, pulseSignal }) =
 const INITIAL_MOBILE_OSAI_MSG = {
   id: 'init',
   role: 'assistant',
-  text: `OS AI Shell initialized for ${portfolioData.profile.name}. Ask about skills, projects, experience, education, contact, or general development topics.`,
+  text: `Persona AI Shell initialized for ${portfolioData.profile.name}. Ask about skills, projects, experience, education, contact, or general development topics.`,
 };
 
 export const MobileOsAiApp = ({ onOpenApp }) => {
@@ -252,7 +252,7 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
     <div className="lumia-osai-shell">
       <div className="lumia-osai-topbar">
         <span style={{ fontSize: 13, color: 'var(--lumia-text-muted)' }}>
-          {isListening ? 'Listening for voice command...' : isStreaming ? 'Streaming response...' : isSpeaking ? 'Speaking...' : statusNote || 'OS AI Knowledge Shell'}
+          {isListening ? 'Listening for voice command...' : isStreaming ? 'Streaming response...' : isSpeaking ? 'Speaking...' : statusNote || 'Persona AI Knowledge Shell'}
         </span>
         <div style={{ display: 'flex', gap: 6 }}>
           <button
@@ -293,7 +293,7 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
               }}
             >
               <div className="lumia-app-kicker">
-                {m.role === 'user' ? 'YOU' : m.streaming ? 'OS AI · STREAMING' : 'OS AI'}
+                {m.role === 'user' ? 'YOU' : m.streaming ? 'PERSONA AI · STREAMING' : 'PERSONA AI'}
               </div>
               <div style={{ marginTop: 4 }}>
                 {m.text || (m.streaming ? 'Connecting...' : '')}
@@ -323,10 +323,10 @@ export const MobileOsAiApp = ({ onOpenApp }) => {
         <input
           type="text"
           className="lumia-input"
-          placeholder={isListening ? 'Listening...' : 'Ask OS AI...'}
+          placeholder={isListening ? 'Listening...' : 'Ask Persona AI...'}
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          aria-label="Ask OS AI"
+          aria-label="Ask Persona AI"
         />
         <button
           type="button"
@@ -1444,6 +1444,7 @@ export const MobileWeatherApp = () => {
   const [weather, setWeather] = useState(() => readCachedWeather());
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const watchIdRef = useRef(null);
 
   const loadWeather = useCallback(
     async (target = coords, force = false) => {
@@ -1463,41 +1464,74 @@ export const MobileWeatherApp = () => {
 
   useEffect(() => {
     loadWeather(coords, false);
+    const interval = setInterval(() => {
+      loadWeather(coords, true);
+    }, 60 * 1000);
+    return () => clearInterval(interval);
   }, [coords, loadWeather]);
 
-  const handleGps = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setError('Geolocation is not supported in this browser.');
-      return;
-    }
+  useEffect(() => {
+    return () => {
+      if (watchIdRef.current !== null && typeof navigator !== 'undefined' && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchIdRef.current);
+        watchIdRef.current = null;
+      }
+    };
+  }, []);
+
+  const handleGps = async () => {
     setLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const next = {
-          lat: Number(pos.coords.latitude.toFixed(4)),
-          lon: Number(pos.coords.longitude.toFixed(4)),
-          label: 'Local GPS',
-        };
-        setCoords(next);
-        loadWeather(next, true);
-      },
-      () => {
-        setLoading(false);
-        setError('Location permission denied.');
-      },
-      { timeout: 6000 }
-    );
+    setError(null);
+    try {
+      const next = await getExactGpsCoords();
+      setCoords(next);
+      await loadWeather(next, true);
+
+      if (typeof navigator !== 'undefined' && navigator.geolocation) {
+        if (watchIdRef.current !== null) {
+          navigator.geolocation.clearWatch(watchIdRef.current);
+        }
+        watchIdRef.current = navigator.geolocation.watchPosition(
+          (pos) => {
+            const lat = Number(pos.coords.latitude.toFixed(4));
+            const lon = Number(pos.coords.longitude.toFixed(4));
+            setCoords((prev) => {
+              if (Math.abs(prev.lat - lat) < 0.0005 && Math.abs(prev.lon - lon) < 0.0005) {
+                return prev;
+              }
+              resolveLocationName(lat, lon).then((label) => {
+                const updated = { lat, lon, label };
+                setCoords(updated);
+                loadWeather(updated, true);
+              });
+              return prev;
+            });
+          },
+          () => {
+            // Keep last known coordinates if watch fails transiently
+          },
+          { enableHighAccuracy: true, maximumAge: 15000, timeout: 10000 }
+        );
+      }
+    } catch (err) {
+      setLoading(false);
+      setError(
+        err?.message === 'Geolocation unsupported'
+          ? 'Geolocation is not supported in this browser.'
+          : 'Location permission denied.'
+      );
+    }
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <button type="button" className="lumia-metro-btn primary" onClick={() => loadWeather(coords, true)} disabled={loading}>
-          <RefreshCw size={14} /> {loading ? 'Refreshing...' : 'Refresh'}
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+        <button type="button" className="lumia-metro-btn primary" onClick={handleGps} disabled={loading}>
+          <MapPin size={14} /> {loading ? 'Locating...' : 'Use My Location'}
         </button>
-        <button type="button" className="lumia-metro-btn" onClick={handleGps}>
-          <MapPin size={14} /> Use My Location
-        </button>
+        <span style={{ fontSize: 12, color: 'var(--lumia-text-muted)' }}>
+          {loading ? 'Updating...' : '● Live'}
+        </span>
       </div>
 
       {error && (

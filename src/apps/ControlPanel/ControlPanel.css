@@ -140,32 +140,42 @@
 
 .win98-applet-tabs {
   display: flex;
-  gap: 2px;
-  border-bottom: 1px solid var(--win-border-shadow, #808080);
-  padding-bottom: 2px;
+  align-items: flex-end;
+  gap: 1px;
+  margin-bottom: -9px;
+  position: relative;
+  z-index: 2;
 }
 
 .win98-applet-tab {
   padding: 4px 10px;
   background: var(--win-bg, #d4d0c8);
-  color: var(--win-text, #000);
-  border: 1px solid var(--win-border-shadow, #808080);
-  border-bottom: none;
-  cursor: pointer;
+  color: #000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 1px solid #808080;
+  border-radius: 0;
+  font-family: inherit;
   font-size: 11px;
+  cursor: pointer;
 }
 
 .win98-applet-tab.active {
+  padding-top: 6px;
   font-weight: bold;
-  background: #f4f3ee;
-  color: #000;
+  border-bottom: 2px solid var(--win-bg, #d4d0c8);
 }
 
 .win98-applet-content {
   flex: 1;
   overflow-y: auto;
-  padding: 10px;
+  padding: 12px;
   background: var(--win-bg, #d4d0c8);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -173,10 +183,94 @@
 
 .win98-applet-fieldset {
   border: 1px solid var(--win-border-shadow, #808080);
-  padding: 8px 10px;
+  box-shadow: inset 1px 1px 0 #ffffff, 1px 1px 0 #ffffff;
+  padding: 8px 10px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Global Windows 98 Form Controls inside Control Panel */
+.win98-cp input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #808080;
+  border-bottom: 1px solid #ffffff;
+  outline: none;
+  min-width: 140px;
+}
+
+.win98-cp input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 20px;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  cursor: pointer;
+}
+
+.win98-cp input[type="checkbox"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  border-radius: 0;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+.win98-cp input[type="checkbox"]:checked::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background-color: #000000;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.win98-cp input[type="radio"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  background: #ffffff;
+  border-top: 2px solid #808080;
+  border-left: 2px solid #808080;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
+  border-radius: 50%;
+  display: inline-grid;
+  place-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+.win98-cp input[type="radio"]:checked::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #000000;
+}
+
+.win98-cp select {
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 11px;
+  padding-right: 22px !important;
 }
 
 .win98-applet-fieldset legend {
@@ -202,4 +296,124 @@
 .win98-applet-footer-right {
   display: flex;
   gap: 6px;
+}
+
+/* Authentic Windows 98 Property Sheet Dialog */
+.win98-prop-sheet-wrap {
+  align-items: stretch;
+  justify-content: flex-start;
+  overflow-y: auto;
+}
+
+.win98-prop-sheet {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.win98-prop-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  margin-bottom: -1px;
+  position: relative;
+  z-index: 2;
+}
+
+.win98-prop-tab {
+  padding: 4px 10px;
+  background: var(--win-bg, #c0c0c0);
+  color: #000;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 1px solid #808080;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.win98-prop-tab.active {
+  padding-top: 6px;
+  font-weight: bold;
+  border-bottom: 2px solid var(--win-bg, #d4d0c8);
+}
+
+.win98-prop-panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--win-bg, #d4d0c8);
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.win98-mouse-diagram-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 4px;
+}
+
+.win98-mouse-col {
+  font-size: 11px;
+  line-height: 1.45;
+  min-width: 96px;
+}
+
+.win98-dblclick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 4px 2px;
+}
+
+.win98-dblclick-slider-wrap {
+  flex: 1;
+}
+
+.win98-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: #808080;
+  border-bottom: 1px solid #ffffff;
+  outline: none;
+}
+
+.win98-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 20px;
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+  cursor: pointer;
+}
+
+.win98-mouse-test-box {
+  width: 72px;
+  height: 64px;
+  background: #c0c0c0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
 }

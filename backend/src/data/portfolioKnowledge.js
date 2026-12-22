@@ -97,7 +97,7 @@ export const portfolioKnowledge = {
     },
   ],
   portfolioOsFeatures: {
-    desktop: 'Windows 98-inspired desktop OS with Start Menu, Taskbar, draggable/resizable windows, File Explorer, Virtual Filesystem, Notepad, Terminal.exe, Control Panel, Calculator, GitHub Explorer, Contact.exe, Resume.exe, Projects Explorer, and OS AI.',
-    mobile: 'Nokia Lumia / Windows Phone 8-inspired Metro UI with Start Screen live tiles, Pivot navigation (START, APPS, PORTFOLIO, ABOUT), dynamic App List, and full-screen mobile applications including OS AI.',
+    desktop: 'Windows 98-inspired desktop OS with Start Menu, Taskbar, draggable/resizable windows, File Explorer, Virtual Filesystem, Notepad, Terminal.exe, Control Panel, Calculator, GitHub Explorer, Contact.exe, Resume.exe, Projects Explorer, and Persona AI.',
+    mobile: 'Nokia Lumia / Windows Phone 8-inspired Metro UI with Start Screen live tiles, Pivot navigation (START, APPS, PORTFOLIO, ABOUT), dynamic App List, and full-screen mobile applications including Persona AI.',
   },
 };

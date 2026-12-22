@@ -20,7 +20,7 @@ export async function handleOsAiStream(req, res) {
   const { configured } = getProviderStatus();
   if (!configured) {
     return res.status(503).json({
-      error: 'OS AI provider API key is not configured.',
+      error: 'Persona AI provider API key is not configured.',
       code: 'MISSING_KEY',
     });
   }
@@ -59,7 +59,7 @@ export async function handleOsAiStream(req, res) {
   } catch (err) {
     if (!abortController.signal.aborted && err?.code !== 'CLIENT_DISCONNECTED') {
       writeSseEvent(res, 'error', {
-        message: err?.message || 'Unable to complete OS AI response.',
+        message: err?.message || 'Unable to complete Persona AI response.',
         code: err?.code || 'UPSTREAM_ERROR',
       });
     }

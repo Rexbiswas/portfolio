@@ -61,12 +61,12 @@ export const AppPlaceholder = ({ appId }) => {
       <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <ContactBotIcon size={32} />
         <div>
-          <div style={{ fontWeight: 'bold', fontSize: '13px', color: '#0a246a' }}>OS AI — Portfolio Assistant</div>
+          <div style={{ fontWeight: 'bold', fontSize: '13px', color: '#0a246a' }}>Persona AI — Portfolio Assistant</div>
           <div style={{ fontSize: '10px', color: '#555' }}>Foundation registered in App Registry (Phase 1)</div>
         </div>
       </div>
       <div className="win-border-inset" style={{ flexGrow: 1, backgroundColor: '#fff', padding: '10px', lineHeight: '1.5' }}>
-        OS AI is registered and ready for Phase 5 backend/streaming integration. It will answer questions about {profile.name}&apos;s skills, projects, experience, and navigate Portfolio OS applications.
+        Persona AI is registered and ready for Phase 5 backend/streaming integration. It will answer questions about {profile.name}&apos;s skills, projects, experience, and navigate Portfolio OS applications.
       </div>
     </div>
   );

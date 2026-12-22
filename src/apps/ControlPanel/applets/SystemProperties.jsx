@@ -28,15 +28,38 @@ export const SystemPropertiesApplet = ({ onBack }) => {
 
       <div className="win98-applet-content win-border-inset">
         {tab === 'general' && (
-          <fieldset className="win98-applet-fieldset">
-            <legend>System</legend>
-            <div><strong>OS:</strong> Rishi Portfolio OS (Windows 98 SE Simulation)</div>
-            <div><strong>Build:</strong> Phase 2.4 (React 19 + Vite 6)</div>
-            <div><strong>Registered To:</strong> {settings.user.displayName} ({settings.user.role})</div>
-            <div><strong>Computer Name:</strong> {settings.user.computerName}</div>
-            <div><strong>Browser Platform:</strong> {navigator.platform || 'Web'}</div>
-            <div><strong>User Agent:</strong> <span style={{ fontSize: '10px', color: '#444' }}>{navigator.userAgent}</span></div>
-          </fieldset>
+          <div style={{ display: 'flex', gap: '18px', alignItems: 'flex-start', flexWrap: 'wrap', padding: '6px' }}>
+            <svg width="112" height="96" viewBox="0 0 112 96" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ shapeRendering: 'crispEdges', flexShrink: 0 }}>
+              {/* CRT Monitor */}
+              <rect x="8" y="8" width="96" height="68" fill="#c0c0c0" stroke="#000000" strokeWidth="2" />
+              <rect x="16" y="15" width="80" height="54" fill="#008080" stroke="#808080" strokeWidth="2" />
+              {/* Windows Flag */}
+              <rect x="38" y="26" width="16" height="14" fill="#ff3b1f" stroke="#000000" strokeWidth="1" />
+              <rect x="57" y="26" width="16" height="14" fill="#4cb848" stroke="#000000" strokeWidth="1" />
+              <rect x="38" y="43" width="16" height="14" fill="#00a2e8" stroke="#000000" strokeWidth="1" />
+              <rect x="57" y="43" width="16" height="14" fill="#ffd200" stroke="#000000" strokeWidth="1" />
+              {/* Stand */}
+              <rect x="40" y="76" width="32" height="8" fill="#808080" stroke="#000000" strokeWidth="1" />
+              <rect x="24" y="84" width="64" height="6" fill="#c0c0c0" stroke="#000000" strokeWidth="1" />
+            </svg>
+            <div style={{ flex: 1, minWidth: 200, display: 'flex', flexDirection: 'column', gap: '8px', lineHeight: 1.45 }}>
+              <div>
+                <div><strong>System:</strong></div>
+                <div style={{ paddingLeft: 12 }}>Rishi Portfolio OS (Windows 98 SE Simulation)</div>
+                <div style={{ paddingLeft: 12 }}>4.10.1998 (React 19 + Vite 6)</div>
+              </div>
+              <div>
+                <div><strong>Registered to:</strong></div>
+                <div style={{ paddingLeft: 12 }}>{settings.user.displayName}</div>
+                <div style={{ paddingLeft: 12 }}>{settings.user.role}</div>
+              </div>
+              <div>
+                <div><strong>Computer:</strong></div>
+                <div style={{ paddingLeft: 12 }}>{settings.user.computerName}</div>
+                <div style={{ paddingLeft: 12 }}>{navigator.platform || 'Web'}</div>
+              </div>
+            </div>
+          </div>
         )}
 
         {tab === 'deviceManager' && (
