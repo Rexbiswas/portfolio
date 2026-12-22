@@ -5,6 +5,8 @@ import './terminal.css';
 
 export const Terminal = () => {
   const openWindow = useStore((s) => s.openWindow);
+  const closeWindow = useStore((s) => s.closeWindow);
+  const [cwd, setCwd] = useState(['C:', 'Users', 'Rishi']);
   const [input, setInput] = useState('');
   const [cmdHistory, setCmdHistory] = useState([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
@@ -43,9 +45,14 @@ export const Terminal = () => {
     }
     setHistoryIdx(-1);
 
+    const promptLabel = cwd.length === 1 ? 'C:\\>' : `${cwd.join('\\')}>`;
     let cleared = false;
     const output = executeTerminalCommand(raw, {
       openWindow,
+      closeWindow,
+      cwd,
+      setCwd,
+      cmdHistory,
       clearHistory: () => {
         cleared = true;
         setLines([]);
@@ -53,7 +60,7 @@ export const Terminal = () => {
     });
 
     if (!cleared) {
-      setLines((prev) => [...prev, `C:\\PORTFOLIO>${raw}`, ...(output || []), '']);
+      setLines((prev) => [...prev, `${promptLabel}${raw}`, ...(output || []), '']);
     }
     setInput('');
   };
@@ -139,10 +146,13 @@ export const Terminal = () => {
     if (e.key === 'Tab') {
       e.preventDefault();
       const cmds = [
-        'help', 'about', 'whoami', 'skills', 'projects', 'experience',
-        'education', 'contact', 'github', 'date', 'time', 'clear',
-        'cls', 'ver', 'neofetch', 'open projects', 'open resume',
-        'open contact', 'open github'
+        'help', 'dir', 'ls', 'cd ', 'pwd', 'tree', 'type ', 'cat ',
+        'mkdir ', 'touch ', 'del ', 'find ', 'about', 'whoami',
+        'skills', 'projects', 'experience', 'education', 'contact',
+        'github', 'date', 'time', 'clear', 'cls', 'ver', 'neofetch',
+        'systeminfo', 'echo ', 'history', 'exit',
+        'open projects', 'open resume', 'open skills', 'open contact',
+        'open github', 'open explorer', 'open controlpanel', 'open ai',
       ];
       const val = input.trim().toLowerCase();
       if (!val) return;
@@ -164,7 +174,7 @@ export const Terminal = () => {
           </div>
         ))}
         <form onSubmit={handleSubmit} className="win98-terminal-prompt-row">
-          <span className="win98-terminal-prefix">C:\PORTFOLIO&gt;</span>
+          <span className="win98-terminal-prefix">{cwd.length === 1 ? 'C:\\>' : `${cwd.join('\\')}>`}</span>
           <input
             ref={inputRef}
             type="text"
