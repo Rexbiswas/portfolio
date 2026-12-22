@@ -11,6 +11,7 @@ import { LumiaUI } from './components/LumiaUI';
 import { LumiaDeviceWrapper } from './components/LumiaDeviceWrapper';
 import { SystemNotifications } from './components/os/SystemNotifications';
 import { ScreenSaverOverlay } from './components/os/ScreenSaverOverlay';
+import { OsErrorBoundary } from './components/os/OsErrorBoundary';
 import { ShortcutHelpOverlay } from './components/keyboard/ShortcutHelpOverlay';
 import { MenuDialogs } from './components/menus/MenuDialogs';
 import { shortcutManager } from './system/keyboard/shortcutManager';
@@ -167,17 +168,19 @@ function App() {
 
   return (
     <div className="os-viewport">
-      {activeOS === 'lumia' || isMobile ? (
-        <LumiaDeviceWrapper>
-          <LumiaUI isMobile={isMobile} />
-        </LumiaDeviceWrapper>
-      ) : (
-        <>
-          <Desktop />
-          <Taskbar />
-          {isShutdownDialogOpen && <ShutdownDialog />}
-        </>
-      )}
+      <OsErrorBoundary isMobile={activeOS === 'lumia' || isMobile} appTitle="Portfolio OS Shell">
+        {activeOS === 'lumia' || isMobile ? (
+          <LumiaDeviceWrapper>
+            <LumiaUI isMobile={isMobile} />
+          </LumiaDeviceWrapper>
+        ) : (
+          <>
+            <Desktop />
+            <Taskbar />
+            {isShutdownDialogOpen && <ShutdownDialog />}
+          </>
+        )}
+      </OsErrorBoundary>
       <RetroDialog />
       <SystemNotifications isMobile={isMobile} />
       <ShortcutHelpOverlay isMobile={isMobile} />
