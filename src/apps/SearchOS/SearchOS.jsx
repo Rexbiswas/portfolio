@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useSettingsStore } from '../../system/settings/settingsStore';
 import { useFilesystemStore } from '../../system/filesystem/filesystemStore';
 import { useStore } from '../../store';
+import { Win98Select } from '../../components/os/Win98Select';
 import {
   runUnifiedOsSearch,
   loadRecentSearches,
@@ -10,11 +11,12 @@ import {
 } from '../../services/searchService';
 
 export const SearchOS = () => {
-  const { openWindow, openNotepad, desktopFiles } = useStore();
+  const { openWindow, closeWindow, openNotepad, desktopFiles } = useStore();
   const { setActiveApplet } = useSettingsStore();
   const fsTree = useFilesystemStore((s) => s.fs);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('All');
+  const [selectedIdx, setSelectedIdx] = useState(0);
   const [recentSearches, setRecentSearches] = useState(() => loadRecentSearches());
 
   const results = useMemo(
@@ -62,24 +64,40 @@ export const SearchOS = () => {
           type="text"
           autoFocus
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelectedIdx(0);
+          }}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && results[0]) handleActivate(results[0]);
+            if (e.key === 'ArrowDown' && results.length > 0) {
+              e.preventDefault();
+              setSelectedIdx((idx) => (idx + 1) % results.length);
+            } else if (e.key === 'ArrowUp' && results.length > 0) {
+              e.preventDefault();
+              setSelectedIdx((idx) => (idx - 1 + results.length) % results.length);
+            } else if (e.key === 'Enter' && results[selectedIdx]) {
+              handleActivate(results[selectedIdx]);
+            } else if (e.key === 'Escape') {
+              closeWindow('searchOS');
+            }
           }}
           placeholder="Search apps, files, projects, skills, settings..."
           className="win-border-inset"
           style={{ flex: 1, padding: '3px 6px', background: '#fff', color: '#000' }}
         />
-        <select
+        <Win98Select
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
-          className="win-border-inset"
-          style={{ padding: '2px 4px', background: '#fff', color: '#000' }}
+          onChange={(e) => {
+            setCategory(e.target.value);
+            setSelectedIdx(0);
+          }}
+          aria-label="Filter search category"
+          style={{ minWidth: 120 }}
         >
           {['All', 'Applications', 'Files', 'Projects', 'Portfolio', 'Settings'].map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
-        </select>
+        </Win98Select>
       </div>
 
       {!query && recentSearches.length > 0 && (
@@ -113,11 +131,16 @@ export const SearchOS = () => {
             No results found for &quot;{query}&quot;.
           </div>
         ) : (
-          results.map((item) => (
-            <div
-              key={item.id}
-              onClick={() => handleActivate(item)}
-              style={{
+          results.map((item, idx) => {
+            const isSel = idx === selectedIdx;
+            return (
+              <div
+                key={item.id}
+                onClick={() => handleActivate(item)}
+                onMouseEnter={() => setSelectedIdx(idx)}
+                style={{
+                  background: isSel ? '#000080' : 'transparent',
+                  color: isSel ? '#ffffff' : '#000000',
                 padding: '6px 8px',
                 borderBottom: '1px solid #eee',
                 cursor: 'pointer',
@@ -128,11 +151,12 @@ export const SearchOS = () => {
             >
               <div>
                 <strong>[{item.category}]</strong> {item.title}
-                <div style={{ fontSize: '10px', color: '#555' }}>{item.detail}</div>
+                <div style={{ fontSize: '10px', color: isSel ? '#e0e0e0' : '#555' }}>{item.detail}</div>
               </div>
-              <span style={{ color: '#0a246a', fontSize: '10px' }}>Open →</span>
+              <span style={{ color: isSel ? '#ffffff' : '#0a246a', fontSize: '10px' }}>Open →</span>
             </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>

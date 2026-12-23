@@ -22,6 +22,8 @@ const DesktopIcon = ({
   initialPosition,
   onDragEndSave,
   onDropOnRecycleBin,
+  onDragMoveRecycleCheck,
+  isRecycleTarget,
   isRenaming,
   renameValue,
   setRenameValue,
@@ -69,8 +71,14 @@ const DesktopIcon = ({
         zIndex: draggedIcon === icon.id ? 2000 : undefined,
       }}
       onDragStart={() => setDraggedIcon(icon.id)}
+      onDrag={(event, info) => {
+        if (icon.id !== 'recycleBin' && onDragMoveRecycleCheck) {
+          onDragMoveRecycleCheck(info.point.x, info.point.y);
+        }
+      }}
       onDragEnd={(event, info) => {
         setDraggedIcon(null);
+        if (onDragMoveRecycleCheck) onDragMoveRecycleCheck(null, null);
         if (info.point.y > window.innerHeight - 50) {
           pinApp(icon.id);
           animate(x, 0, { type: 'spring', stiffness: 300, damping: 30 });
@@ -78,7 +86,7 @@ const DesktopIcon = ({
           onDragEndSave(icon.id, 0, 0);
           return;
         }
-        const dropResult = onDropOnRecycleBin && onDropOnRecycleBin(icon, info.point.x, info.point.y, x.get(), y.get());
+        const dropResult = onDropOnRecycleBin && onDropOnRecycleBin(icon, info.point.x, info.point.y);
         if (dropResult === true) {
           return;
         }
@@ -88,7 +96,13 @@ const DesktopIcon = ({
           onDragEndSave(icon.id, initialPosition?.x || 0, initialPosition?.y || 0);
           return;
         }
-        onDragEndSave(icon.id, x.get(), y.get());
+        const maxX = Math.max(0, window.innerWidth - 96);
+        const maxY = Math.max(0, window.innerHeight - 120);
+        const clampedX = Math.max(0, Math.min(maxX, x.get()));
+        const clampedY = Math.max(0, Math.min(maxY, y.get()));
+        if (clampedX !== x.get()) x.set(clampedX);
+        if (clampedY !== y.get()) y.set(clampedY);
+        onDragEndSave(icon.id, clampedX, clampedY);
       }}
       onClick={(e) => {
         if (!isRenaming) handleIconClick(icon.id, e);
@@ -110,7 +124,7 @@ const DesktopIcon = ({
         }
         e.currentTarget.lastTap = now;
       }}
-      className={`desktop-icon ${selectedIcons.includes(icon.id) ? 'selected' : ''}`}
+      className={`desktop-icon ${selectedIcons.includes(icon.id) || isRecycleTarget ? 'selected' : ''}`}
     >
       <div
         className="desktop-icon-img"
@@ -193,6 +207,7 @@ export const Desktop = () => {
     openNotepad
   } = useStore();
   const [selectedIcons, setSelectedIcons] = useState([]);
+  const [recycleBinDropActive, setRecycleBinDropActive] = useState(false);
   const [iconSize, setIconSize] = useState(48);
   const { settings } = useSettingsStore();
   const effectiveIconSize = settings.accessibility?.largeIcons ? 64 : iconSize;
@@ -220,7 +235,7 @@ export const Desktop = () => {
     if (iconPositions[id]) return iconPositions[id];
     const userFileIdx = (desktopFiles || []).findIndex(f => f.id === id);
     if (userFileIdx !== -1) {
-      return { x: 100, y: 200 + userFileIdx * 100 };
+      return { x: 300, y: (userFileIdx % 5) * 100 };
     }
     return defaultPositions[id] || { x: 0, y: 0 };
   };
@@ -553,31 +568,30 @@ export const Desktop = () => {
     [focusedWindow, selectedIcons, desktopFiles, renamingIconId, contextMenu.visible]
   );
 
+  const isPointerOverRecycleBin = (pointX, pointY) => {
+    if (pointX == null || pointY == null) return false;
+    const rbElem = document.querySelector('[data-id="recycleBin"]');
+    if (!rbElem) return false;
+    const rect = rbElem.getBoundingClientRect();
+    return (
+      pointX >= rect.left - 4 &&
+      pointX <= rect.right + 4 &&
+      pointY >= rect.top - 4 &&
+      pointY <= rect.bottom + 4
+    );
+  };
+
+  const handleDragMoveRecycleCheck = (pointX, pointY) => {
+    const hit = isPointerOverRecycleBin(pointX, pointY);
+    setRecycleBinDropActive((prev) => (prev === hit ? prev : hit));
+  };
+
   // Drag and drop deletion onto Recycle Bin
-  const handleDropOnRecycleBin = (icon, pointX, pointY, curX, curY) => {
+  const handleDropOnRecycleBin = (icon, pointX, pointY) => {
+    setRecycleBinDropActive(false);
     if (icon.id === 'recycleBin') return false;
 
-    let isHit = false;
-    const rbElem = document.querySelector('[data-id="recycleBin"]');
-    if (rbElem) {
-      const rect = rbElem.getBoundingClientRect();
-      if (
-        pointX >= rect.left - 25 &&
-        pointX <= rect.right + 25 &&
-        pointY >= rect.top - 25 &&
-        pointY <= rect.bottom + 25
-      ) {
-        isHit = true;
-      }
-    }
-
-    if (!isHit) {
-      const rbPos = iconPositions['recycleBin'] || defaultPositions['recycleBin'];
-      const dist = Math.hypot(curX - rbPos.x, curY - rbPos.y);
-      if (dist < 85) {
-        isHit = true;
-      }
-    }
+    const isHit = isPointerOverRecycleBin(pointX, pointY);
 
     if (isHit) {
       if (icon.isUserFile) {
@@ -848,6 +862,8 @@ export const Desktop = () => {
             initialPosition={iconPositions[icon.id] || getInitialFilePosition(icon.id)}
             onDragEndSave={handleIconDragEnd}
             onDropOnRecycleBin={handleDropOnRecycleBin}
+            onDragMoveRecycleCheck={handleDragMoveRecycleCheck}
+            isRecycleTarget={icon.id === 'recycleBin' && recycleBinDropActive}
             isRenaming={renamingIconId === icon.id}
             renameValue={renameValue}
             setRenameValue={setRenameValue}

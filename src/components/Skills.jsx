@@ -516,19 +516,52 @@ export const Skills = () => {
                 })
               )}
             </div>
-            {selectedSkill && (
-              <div
-                style={{
-                  marginTop: '8px',
-                  padding: '5px 8px',
-                  backgroundColor: '#ffffff',
-                  border: '1px solid #808080',
-                  fontSize: '10px',
-                }}
-              >
-                <strong>Selected:</strong> {selectedSkill.name} — {selectedSkill.type} (Self-assessed CV focus: {selectedSkill.level}%)
-              </div>
-            )}
+            {selectedSkill && (() => {
+              const needle = selectedSkill.name.toLowerCase().replace(/\s+es6\+|\s+\d+(\.\d+)?/g, '').trim();
+              const relatedProjects = [
+                ...(portfolioData.projects || []),
+                ...(portfolioData.additionalProjects || []),
+              ].filter((p) =>
+                (p.stack || []).some((st) => {
+                  const sLower = st.toLowerCase();
+                  return sLower.includes(needle) || needle.includes(sLower);
+                })
+              );
+              return (
+                <div
+                  style={{
+                    marginTop: '8px',
+                    padding: '6px 8px',
+                    backgroundColor: '#ffffff',
+                    border: '1px solid #808080',
+                    fontSize: '10px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '4px',
+                  }}
+                >
+                  <div>
+                    <strong>Selected:</strong> {selectedSkill.name} — {selectedSkill.type} (Self-assessed CV focus: {selectedSkill.level}%)
+                  </div>
+                  {relatedProjects.length > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap' }}>
+                      <strong>Used in:</strong>
+                      {relatedProjects.map((rp) => (
+                        <button
+                          key={rp.id}
+                          type="button"
+                          className="win98-dialog-btn"
+                          style={{ minWidth: 'auto', padding: '1px 6px', fontSize: '10px' }}
+                          onClick={() => openWindow('projectShowcase')}
+                        >
+                          {rp.shortTitle || rp.title}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </fieldset>
 
           {/* Core Capabilities Group Box */}

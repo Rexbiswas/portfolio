@@ -1,11 +1,13 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { GitHubIcon } from './Icons';
 import { projectsData } from '../data/projectsData';
-import { notify } from '../store';
+import { notify, useStore } from '../store';
+import { Win98Select } from './os/Win98Select';
 
 const VIEW_STORAGE_KEY = 'portfolio_projects_view_v1';
 
 export const ProjectShowcase = () => {
+  const openWindow = useStore((s) => s.openWindow);
   const allProjects = projectsData.all;
   const [selectedProjectId, setSelectedProjectId] = useState(allProjects[0]?.id || 'syncode');
   const [search, setSearch] = useState('');
@@ -78,35 +80,35 @@ export const ProjectShowcase = () => {
           className="win-border-inset"
           style={{ flex: 1, minWidth: '140px', padding: '2px 6px', background: '#fff', color: '#000', fontSize: '11px' }}
         />
-        <select
+        <Win98Select
           value={techFilter}
           onChange={(e) => setTechFilter(e.target.value)}
-          className="win-border-inset"
-          style={{ padding: '2px 4px', background: '#fff', color: '#000', fontSize: '11px' }}
+          aria-label="Filter by technology"
+          style={{ minWidth: 115 }}
         >
           {techOptions.map((t) => (
             <option key={t} value={t}>{t}</option>
           ))}
-        </select>
-        <select
+        </Win98Select>
+        <Win98Select
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value)}
-          className="win-border-inset"
-          style={{ padding: '2px 4px', background: '#fff', color: '#000', fontSize: '11px' }}
+          aria-label="Sort projects"
+          style={{ minWidth: 115 }}
         >
           <option value="default">Default Order</option>
           <option value="name">Sort by Name</option>
-        </select>
-        <select
+        </Win98Select>
+        <Win98Select
           value={viewMode}
           onChange={(e) => setViewMode(e.target.value)}
-          className="win-border-inset"
-          style={{ padding: '2px 4px', background: '#fff', color: '#000', fontSize: '11px' }}
+          aria-label="Project view mode"
+          style={{ minWidth: 110 }}
         >
           <option value="details">Details View</option>
           <option value="grid">Grid View</option>
           <option value="list">List View</option>
-        </select>
+        </Win98Select>
       </div>
 
       {viewMode !== 'details' ? (
@@ -199,6 +201,12 @@ export const ProjectShowcase = () => {
                       Copy URL
                     </button>
                   )}
+                  <button type="button" className="win-border-outset" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer' }} onClick={() => openWindow('skills')}>
+                    Related Skills
+                  </button>
+                  <button type="button" className="win-border-outset" style={{ padding: '4px 10px', fontSize: '11px', cursor: 'pointer' }} onClick={() => openWindow('orianAI')}>
+                    Ask Persona AI
+                  </button>
                 </div>
               </div>
             ) : (

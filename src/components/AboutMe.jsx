@@ -4,6 +4,7 @@ import { portfolioData } from '../data/portfolioData';
 
 export const AboutMe = () => {
   const customContent = useStore((s) => s.windows.aboutMe?.content);
+  const openWindow = useStore((s) => s.openWindow);
   const { profile, professionalSummary, education, certifications } = portfolioData;
   const defaultText = `${profile.name} | ${profile.role}\n${profile.location} | ${profile.email} | ${profile.phone}\n\nSUMMARY\n${professionalSummary}\n\nEDUCATION\n${education.map(e => `• ${e.institution} — ${e.degree} (${e.period})`).join('\n')}\n\nCERTIFICATIONS\n${certifications.map(c => `• ${c.title} — ${c.issuer} (${c.date})`).join('\n')}`;
   const fullText = customContent !== undefined && customContent !== null ? customContent : defaultText;
@@ -71,6 +72,20 @@ export const AboutMe = () => {
           <div style={{ textAlign: 'center', fontFamily: '"MS Sans Serif", Tahoma, sans-serif' }}>
             <div style={{ fontWeight: 'bold', fontSize: '11px', color: '#000080', lineHeight: '1.2' }}>{profile.name}</div>
             <div style={{ fontSize: '10px', color: '#555555', marginTop: '3px' }}>{profile.role}</div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', width: '100%', marginTop: '4px' }}>
+            <button type="button" className="win-border-outset" style={{ padding: '2px 4px', fontSize: '10px', cursor: 'pointer', background: '#d4d0c8', color: '#000' }} onClick={() => openWindow('resume')}>
+              Resume.exe
+            </button>
+            <button type="button" className="win-border-outset" style={{ padding: '2px 4px', fontSize: '10px', cursor: 'pointer', background: '#d4d0c8', color: '#000' }} onClick={() => openWindow('projectShowcase')}>
+              Projects
+            </button>
+            <button type="button" className="win-border-outset" style={{ padding: '2px 4px', fontSize: '10px', cursor: 'pointer', background: '#d4d0c8', color: '#000' }} onClick={() => openWindow('contact')}>
+              Contact.exe
+            </button>
+            <button type="button" className="win-border-outset" style={{ padding: '2px 4px', fontSize: '10px', cursor: 'pointer', background: '#d4d0c8', color: '#000' }} onClick={() => openWindow('githubExplorer')}>
+              GitHub
+            </button>
           </div>
         </div>
       )}
