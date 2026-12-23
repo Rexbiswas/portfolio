@@ -1,0 +1,167 @@
+.xp-boot-screen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  background-color: #000000;
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 30000;
+  overflow: hidden;
+  user-select: none;
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif;
+  padding: env(safe-area-inset-top, 16px) env(safe-area-inset-right, 20px) env(safe-area-inset-bottom, 16px) env(safe-area-inset-left, 20px);
+  box-sizing: border-box;
+}
+
+.xp-boot-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(-22px);
+  max-width: 100%;
+}
+
+.xp-boot-logo-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.xp-boot-flag-wrap {
+  margin-bottom: 4px;
+  transform: translateX(18px);
+}
+
+.xp-boot-flag-svg {
+  width: clamp(92px, 14vw, 134px);
+  height: auto;
+  display: block;
+}
+
+.xp-boot-brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1;
+}
+
+.xp-boot-owner {
+  font-size: clamp(13px, 1.8vw, 17px);
+  font-weight: 400;
+  color: #d4d4d4;
+  letter-spacing: 0.3px;
+  margin-bottom: 2px;
+}
+
+.xp-boot-title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.xp-boot-title {
+  font-size: clamp(30px, 5.2vw, 46px);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.8px;
+  line-height: 0.96;
+}
+
+.xp-boot-retro-sup {
+  font-size: clamp(15px, 2.3vw, 22px);
+  font-weight: 700;
+  color: #ff6600;
+  line-height: 1;
+  margin-top: 2px;
+  letter-spacing: -0.3px;
+}
+
+.xp-boot-loader-wrap {
+  margin-top: clamp(28px, 5vh, 46px);
+}
+
+.xp-boot-track {
+  width: clamp(148px, 22vw, 176px);
+  height: 15px;
+  background-color: #000000;
+  border: 1px solid #9e9e9e;
+  border-radius: 3px;
+  padding: 2px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.xp-boot-segments {
+  display: flex;
+  gap: 3px;
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: -42px;
+  animation: xpBootSlide 1.55s linear infinite;
+}
+
+.xp-boot-segment {
+  width: 9px;
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #98c7ff 0%, #3d87f5 45%, #1d57c8 100%);
+  box-shadow: 0 0 5px rgba(61, 135, 245, 0.85);
+}
+
+@keyframes xpBootSlide {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(224px);
+  }
+}
+
+.xp-boot-bottom-left {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  left: max(28px, env(safe-area-inset-left, 28px));
+  font-size: clamp(11px, 1.4vw, 13px);
+  color: #cfcfcf;
+  letter-spacing: 0.2px;
+}
+
+.xp-boot-bottom-right {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom, 20px));
+  right: max(28px, env(safe-area-inset-right, 28px));
+  font-size: clamp(12px, 1.6vw, 15px);
+  font-weight: 700;
+  font-style: italic;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xp-boot-segments {
+    animation: none;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 480px) {
+  .xp-boot-flag-wrap {
+    transform: translateX(10px);
+  }
+  .xp-boot-bottom-left {
+    left: 16px;
+    bottom: 16px;
+  }
+  .xp-boot-bottom-right {
+    right: 16px;
+    bottom: 16px;
+  }
+}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AnimatePresence, motion as Motion } from 'framer-motion';
 import { useStore } from '../store';
+import { PortfolioBootLoader } from './PortfolioBootLoader';
 
 // 4-Color Waving Windows Flag SVG (matching reference images)
 const WindowsWaveLogo = ({ size = 80 }) => (
@@ -50,52 +51,6 @@ const WindowsWaveLogo = ({ size = 80 }) => (
       />
     </g>
   </svg>
-);
-
-// Windows Bouncing 3-Block Progress Bar (matching Image 2)
-const XPProgressBar = () => (
-  <div
-    style={{
-      width: '200px',
-      height: '16px',
-      border: '1.5px solid #808080',
-      borderRadius: '3px',
-      backgroundColor: '#000000',
-      padding: '2px',
-      boxSizing: 'border-box',
-      position: 'relative',
-      overflow: 'hidden',
-      boxShadow: 'inset 0 0 5px rgba(0,0,0,0.9)'
-    }}
-  >
-    <div className="xp-sliding-blocks">
-      <div className="xp-single-block" />
-      <div className="xp-single-block" />
-      <div className="xp-single-block" />
-    </div>
-
-    <style dangerouslySetInnerHTML={{ __html: `
-      .xp-sliding-blocks {
-        display: flex;
-        gap: 3px;
-        position: absolute;
-        top: 2px;
-        height: 9px;
-        animation: xp-blocks-slide 1.6s infinite ease-in-out;
-      }
-      .xp-single-block {
-        width: 8px;
-        height: 100%;
-        background: linear-gradient(180deg, #90CAF9 0%, #1E88E5 50%, #1565C0 100%);
-        border-radius: 1px;
-        box-shadow: 0 0 4px #42A5F5;
-      }
-      @keyframes xp-blocks-slide {
-        0% { left: -35px; }
-        100% { left: 205px; }
-      }
-    ` }} />
-  </div>
 );
 
 export const BootScreen = () => {
@@ -274,61 +229,9 @@ export const BootScreen = () => {
     );
   }
 
-  // --- Phase 1: Black Boot Loader Screen (Image 2 Vibe) ---
+  // --- Phase 1: Authentic Windows XP-style Portfolio OS Boot Loader ---
   if (phase === 'loader') {
-    return (
-      <div
-        style={{
-          width: '100vw',
-          height: '100vh',
-          backgroundColor: '#000000',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          zIndex: 30000,
-          userSelect: 'none',
-        }}
-      >
-        {/* Center Logo & Title */}
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-            <WindowsWaveLogo size={85} />
-            <div style={{ display: 'flex', flexDirection: 'column', color: '#ffffff' }}>
-              <span style={{ fontSize: '20px', fontFamily: 'Arial, sans-serif', opacity: 0.9, letterSpacing: '0.5px' }}>
-                Rishi-Biswas
-              </span>
-              <div style={{ display: 'flex', alignItems: 'baseline' }}>
-                <span style={{ fontSize: '42px', fontWeight: 'bold', fontFamily: 'Arial, sans-serif', lineHeight: '1', letterSpacing: '-0.5px' }}>
-                  Portfolio
-                </span>
-                <span style={{ fontSize: '24px', fontWeight: 'bold', color: '#FF6A00', fontFamily: 'Arial, sans-serif', marginLeft: '6px' }}>
-                  retro
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* XP Animated 3-Block Loading Bar */}
-          <div style={{ marginTop: '16px' }}>
-            <XPProgressBar />
-          </div>
-        </div>
-
-        {/* Bottom Left Text */}
-        <div style={{ position: 'absolute', bottom: '24px', left: '32px', color: '#ffffff', fontFamily: 'Arial, sans-serif', fontSize: '13px', opacity: 0.85 }}>
-          Welcome to my computer.
-        </div>
-
-        {/* Bottom Right Text */}
-        <div style={{ position: 'absolute', bottom: '24px', right: '32px', color: '#ffffff', fontFamily: 'Arial, sans-serif', fontSize: '14px', fontWeight: 'bold', letterSpacing: '0.5px' }}>
-          Portfolio retro
-        </div>
-      </div>
-    );
+    return <PortfolioBootLoader logo={<WindowsWaveLogo size={116} />} />;
   }
 
   // --- Phase 2: Windows 98 / XP Welcome Login Screen (Image 1 Vibe) ---
